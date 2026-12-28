@@ -40,14 +40,16 @@ Build `examples/hello.rb` with `mygobind build -o hello-ruby examples/hello.rb`.
 
 The [Fieldnotes example](examples/frameworks/hono) serves a multi-page Hono notebook at `app://localhost/`. Set `mygobind.webEntry` to a JS or TS module exporting your Hono app.
 
+[Stockroom](examples/frameworks/rails) uses Rails and Active Record for inventory management. [Wayfinder](examples/frameworks/laravel) uses Laravel and Eloquent for walking itineraries. Both use SQLite. All three apps update the native title, open the print panel and confirm deletion with a native dialog. Data resets on quit.
+
 Run `scripts/frameworks.sh rails hono laravel` to fetch the sample apps, build standalone executables and test their WebViews. See the [framework guide](website/content/frameworks.md) for prerequisites and test coverage.
 
 ## JavaScript and TypeScript
 
-Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.4).
+Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.5).
 
 ```sh
-npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.4/mygobind-0.1.0-experimental.4.tgz
+npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.5/mygobind-0.1.0-experimental.5.tgz
 ```
 
 The package needs the desktop host at runtime. See [examples for all six languages](https://mygobind.syumai.dev/languages).

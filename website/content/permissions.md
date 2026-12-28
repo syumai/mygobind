@@ -33,9 +33,16 @@ Replace the example directory and host with the resources your app actually need
 | resolve, dial | Yes | Yes | Yes | No | No |
 | listen | Yes | No | No | No | No |
 | exec | Yes | Yes | No | No | No |
+| webTemp | No | No | No | With webRoot | No |
 | clipboard, shell | Yes | Yes | Yes | Yes | Yes |
 
 **Defaults** expose no host directory or inherited environment variables. Host stdin, DNS, sockets, subprocesses, clipboard and shell calls start disabled. Guest output and diagnostics are forwarded unless disabled.
+
+## Temporary PHP application files
+
+For a PHP project with `webRoot`, setting `mygobind.permissions.webTemp` to true creates a private directory under the OS temporary directory. The host extracts the bundled application there. PHP requests can read, change and delete files in that copy, including the application code. This enables the [Laravel example](/frameworks) to share SQLite data and Blade caches. It grants no access to the project source directory or the desktop entry’s filesystem mount.
+
+The default is false. With the default each PHP request starts from the original bundle. Temporary files are removed on normal shutdown and may survive crashes or forced termination. Use trusted code and avoid sensitive data in the sample.
 
 ## Hono and other web workers
 
@@ -73,7 +80,7 @@ The Go host checks every Clipboard and Shell call, including direct calls to the
 
 - `clipboard: ["read"]` covers reads, format queries and change notifications. `["write"]` covers writes, clearing and flushing. Combine both only when needed.
 - `shell` takes case-sensitive method names from the [API reference](/api#shell), without the Shell prefix. OpenExternal, OpenPath, LaunchApp and TrashItem are separate grants. Each permits **all arguments**, including URL schemes and paths.
-- For a single method, use `mygobind build --allow Clipboard.WriteText -o hello hello.py`. Run `mygobind methods` for the full list. Other MyGo methods require no grant in experimental.4.
+- For a single method, use `mygobind build --allow Clipboard.WriteText -o hello hello.py`. Run `mygobind methods` for the full list. Other MyGo methods require no grant in experimental.5.
 
 ## Trust boundary
 

@@ -10,12 +10,12 @@ import (
 //go:embed web.zip
 var bundle []byte
 
-func mountWeb() (func(), error) {
+func mountWeb(temp bool) (func(), error) {
 	root, err := zip.NewReader(bytes.NewReader(bundle), int64(len(bundle)))
 	if err != nil {
 		return nil, err
 	}
-	handler, close, err := webHandler(root)
+	handler, close, err := webHandler(root, temp)
 	if err != nil {
 		return nil, err
 	}

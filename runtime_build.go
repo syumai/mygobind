@@ -32,7 +32,7 @@ func prepareWeb(dir, engine string, spec buildSpec) (string, error) {
 		if err = os.WriteFile(filepath.Join(dir, "js_web.go"), data, 0600); err != nil {
 			return "", err
 		}
-		setup = "closeWeb, err := mountWorker(permissions); if err != nil { log.Fatal(err) }; defer closeWeb()"
+		setup = "closeWeb, err := mountWorker(permissions); if err != nil { return err }; defer closeWeb()"
 	}
 	if spec.webRoot != "" {
 		if err := packWeb(spec.webRoot, filepath.Join(dir, "web.zip")); err != nil {
@@ -47,7 +47,7 @@ func prepareWeb(dir, engine string, spec buildSpec) (string, error) {
 				return "", err
 			}
 		}
-		setup = "closeWeb, err := mountWeb(); if err != nil { log.Fatal(err) }; defer closeWeb()"
+		setup = "closeWeb, err := mountWeb(permissions.WebTemp); if err != nil { return err }; defer closeWeb()"
 	}
 	return setup, nil
 }

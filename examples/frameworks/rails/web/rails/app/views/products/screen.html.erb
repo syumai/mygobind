@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title><%= @title %> · Stockroom</title>
+<style><%= raw File.read("/shared/app.css") %></style></head>
+<body>
+<header><nav><a class="brand" href="/">Stockroom</a><a id="new" href="/products/new">+ New item</a></nav></header>
+<main>
+<% if @items %>
+  <h1>Inventory</h1>
+  <section class="stats">
+    <div><strong><%= Product.count %></strong>Items</div>
+    <div><strong><%= Product.sum(:quantity) %></strong>Units in stock</div>
+    <div><strong><%= Product.where("quantity < 5").count %></strong>Low stock</div>
+  </section>
+  <nav><a class="button" href="/" <%= 'aria-current' unless @low %>>All items</a>
+    <a id="filter" class="button" href="/?filter=low" <%= 'aria-current' if @low %>>Under 5 units</a></nav>
+  <div class="list">
+    <% @items.each do |item| %>
+      <a class="row" href="/products/<%= item.id %>">
+        <div><b><%= item.name %></b><small><%= item.location %></small></div>
+        <strong class="<%= 'low' if item.quantity < 5 %>"><%= item.quantity %> units →</strong>
+      </a>
+    <% end %>
+    <% if @items.empty? %><p>No items in this view.</p><% end %>
+  </div>
+<% elsif @editing %>
+  <a href="/">← Inventory</a><h1><%= @title %></h1>
+  <form id="editor" method="post" action="<%= @product.persisted? ? "/products/#{@product.id}/update" : "/products" %>">
+    <label>Item name<input name="name" required maxlength="80" value="<%= @product.name %>"></label>
+    <label>Units<input name="quantity" type="number" min="0" max="99999" required value="<%= @product.quantity %>"></label>
+    <label>Location<input name="location" required maxlength="80" value="<%= @product.location %>"></label>
+    <button class="primary" type="submit">Save item</button>
+  </form>
+<% else %>
+  <a href="/">← Inventory</a>
+  <article data-delete="/products/<%= @product.id %>/delete">
+    <small>STOCK CARD · #<%= @product.id %></small><h1><%= @product.name %></h1>
+    <p><%= @product.quantity %> units · <%= @product.location %></p>
+  </article>
+  <div class="actions">
+    <a id="edit" class="button primary" href="/products/<%= @product.id %>/edit">Edit item</a>
+    <a id="print" class="button" href="?native=print">Print stock card</a>
+    <a id="delete" class="button danger" href="?native=delete">Delete</a>
+  </div>
+<% end %>
+<p role="alert"></p></main>
+<footer>Stockroom · Rails + SQLite · Session data resets on quit</footer>
+<script><%= raw File.read("/shared/app.js") %></script>
+</body></html>

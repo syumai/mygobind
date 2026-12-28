@@ -196,13 +196,14 @@ import (
 var library string
 //go:embed script
 var source string
-func main(){
+func main(){if err:=run();err!=nil{log.Fatal(err)}}
+func run()error{
  if name:=%q;name!=""{mygo.App.SetName(name)}
  if version:=%q;version!=""{mygo.App.SetVersion(version)}
  var permissions policy.Permissions
- if err:=json.Unmarshal([]byte(%q),&permissions);err!=nil{log.Fatal(err)}
+ if err:=json.Unmarshal([]byte(%q),&permissions);err!=nil{return err}
  %s
- if err:=host.Run(engine.Open,library,source,permissions,%#v);err!=nil{log.Fatal(err)}
+ return host.Run(engine.Open,library,source,permissions,%#v)
 }
 `, l.engine, l.lib, spec.name, spec.version, string(permissions), setup, spec.grants)
 	return os.WriteFile(filepath.Join(dir, "main.go"), []byte(main), 0600)

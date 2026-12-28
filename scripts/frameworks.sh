@@ -39,10 +39,17 @@ for app do
         find "$dir/web/vendor" -type f -name ".env.*" -delete
         mkdir -p "$dir/web/storage/framework/views"
         touch "$dir/web/storage/framework/views/.keep"
-      fi ;;
+      fi
+      cp -R "$sample/web/." "$dir/web/"
+      cp -R examples/frameworks/shared "$dir/web/" ;;
     *) exit 2 ;;
   esac
   bin/mygobind build -o "bin/$app" "$dir"
-  python3 -c 'import subprocess,sys; subprocess.run([sys.argv[1], "--smoke"], check=True, timeout=120)' "$PWD/bin/$app"
+  mkdir -p "$work/temp"
+  TMPDIR="$work/temp" python3 -c 'import subprocess,sys; subprocess.run([sys.argv[1], "--smoke"], check=True, timeout=240)' "$PWD/bin/$app"
+  if find "$work/temp" -name 'mygobind-php-*' | grep -q .; then
+    echo "Temporary PHP application was not removed" >&2
+    exit 1
+  fi
   echo "$app WebView passed"
 done

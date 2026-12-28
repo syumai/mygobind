@@ -13,7 +13,7 @@ document.addEventListener("submit", async event => {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
-    location.assign(result.path);
+    location.replace(result.path);
   } catch (error) {
     form.querySelector("[role=alert]").textContent = error.message;
     button.disabled = false;
@@ -49,8 +49,10 @@ button+a{margin-left:16px}
 .note b,.note span{color:#a84c2a}
 .note span,.summary,footer{font:13px/2 ui-monospace,monospace}
 article p{white-space:pre-wrap;overflow-wrap:anywhere;font:21px/1.65 Georgia;margin-bottom:36px}
-details{margin-top:32px;color:#963820}
-summary{margin-bottom:12px}
+#print,#remove{margin-left:18px}
+#remove{color:#963820}
+#delete button{display:none}
+@media print{header,footer,main>a,form{display:none}}
 [role=alert]{color:#963820}
 footer{border-top:1px solid var(--rule);padding:18px 0;color:#657068}
 `;

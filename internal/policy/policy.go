@@ -13,6 +13,7 @@ import (
 )
 
 type Permissions struct {
+	WebTemp   bool        `json:"webTemp,omitempty"`
 	Env       []string    `json:"env,omitempty"`
 	FS        *Filesystem `json:"fs,omitempty"`
 	Stdin     bool        `json:"stdin,omitempty"`

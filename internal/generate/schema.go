@@ -50,6 +50,7 @@ func projectSchema(keys []string) string {
         "permissions": {
           "type": "object", "additionalProperties": false,
           "properties": {
+            "webTemp":{"type":"boolean","default":false},
             "env": {"$ref": "#/$defs/strings"},
             "fs": {
               "type": "object", "required": ["root"], "additionalProperties": false,

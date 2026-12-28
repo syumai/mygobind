@@ -141,6 +141,9 @@ func parseProject(root string, data []byte) (buildSpec, error) {
 	if !ok {
 		return spec, fmt.Errorf("unsupported script %q", binding.Entry)
 	}
+	if binding.Permissions.WebTemp && (binding.WebRoot == "" || lang.engine != "php") {
+		return spec, fmt.Errorf("webTemp requires a PHP entry with webRoot")
+	}
 	if err := binding.Permissions.Validate(lang.engine, strings.Fields(methodList)); err != nil {
 		return spec, fmt.Errorf("mygobind.permissions: %w", err)
 	}

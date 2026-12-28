@@ -1,1 +1,1 @@
-{"name":"Laravel","mygobind":{"entry":"main.php","webRoot":"web"}}
+{"name":"Wayfinder","mygobind":{"entry":"main.php","webRoot":"web","permissions":{"webTemp":true}}}

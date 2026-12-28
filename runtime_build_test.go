@@ -40,6 +40,8 @@ func TestPackWeb(t *testing.T) {
 }
 func TestWebConfig(t *testing.T) {
 	for _, data := range []string{
+		`{"entry":"main.php","permissions":{"webTemp":true}}`,
+		`{"entry":"main.rb","webRoot":"web","permissions":{"webTemp":true}}`,
 		`{"entry":"main.ts","webEntry":"../app.ts"}`,
 		`{"entry":"main.ts","webEntry":"app.py"}`,
 		`{"entry":"main.py","webEntry":"app.js"}`,

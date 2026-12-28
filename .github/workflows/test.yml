@@ -23,7 +23,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: scripts/frameworks.sh rails hono
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+      - run: scripts/frameworks.sh rails hono laravel
   docs:
     runs-on: ubuntu-latest
     steps:

@@ -9,7 +9,7 @@ import (
 	"net/http"
 )
 
-func webHandler(root fs.FS) (http.Handler, func(), error) {
+func webHandler(root fs.FS, _ bool) (http.Handler, func(), error) {
 	cfg := ruby.Config{FS: root, LoadPaths: []string{"/rails_support"}, Env: []string{"RACK_ENV=production", "RAILS_ENV=production", "SECRET_KEY_BASE=" + rand.Text() + rand.Text() + rand.Text(), "GEM_PATH=/rails_gems:/usr/local/lib/ruby/gems/4.1.0"}}
 	for _, pattern := range []string{"vendor/*/lib", "vendor/concurrent-ruby-*/lib/concurrent-ruby"} {
 		paths, err := fs.Glob(root, pattern)

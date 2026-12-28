@@ -59,7 +59,7 @@ The loader uses Bun when available, otherwise Node.js with TypeScript stripping 
 
 ## Bundled web applications
 
-For JavaScript and TypeScript, use `mygobind.webEntry` to serve a [Hono application](/frameworks) inside the executable. For Ruby and PHP projects, set `mygobind.webRoot` to a dedicated project subdirectory. Review its contents before building. See [Rails and Laravel](/frameworks).
+For JavaScript and TypeScript, use `mygobind.webEntry` to serve a [Hono application](/frameworks) inside the executable. For Ruby and PHP projects, set `mygobind.webRoot` to a dedicated project subdirectory. Review its contents before building. For PHP, `mygobind.permissions.webTemp` opts into a private writable copy shared by requests. See [Rails and Laravel](/frameworks).
 
 ## Command precedence
 

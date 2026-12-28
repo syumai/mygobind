@@ -70,10 +70,11 @@ app.get("/notes/:id", c => {
   return c.html(page(note.title, html`<a href="/">← Notebook</a>
     <article><h1>${note.title}</h1><p>${note.body}</p></article>
     <a class="primary" href="/notes/${note.id}/edit">Edit note</a>
-    <details><summary>Delete note</summary>
+    <a id="print" href="?native=print">Print note</a>
+    <a id="remove" href="?native=delete">Delete note</a>
     <form id="delete" method="post" data-api="/api/notes/${note.id}/delete">
       <button>Confirm deletion</button><p role="alert"></p>
-    </form></details>`));
+    </form>`));
 });
 app.notFound(c => c.html(page("Not found", html`<h1>Note not found</h1><a href="/">← Notebook</a>`), 404));
 

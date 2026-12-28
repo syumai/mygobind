@@ -14,7 +14,7 @@ mygo.pageLoadHtml(win, "<h1>Hello from TypeScript</h1>");
 Named imports such as `import { newWindow } from "mygobind"` work too.
 
 ```sh
-go install github.com/syumai/mygobind@v0.1.0-experimental.4
+go install github.com/syumai/mygobind@v0.1.0-experimental.5
 mygobind build -o hello hello.ts
 ```
 

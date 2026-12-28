@@ -7,10 +7,10 @@ The distribution name is **mygobind**. Each example opens a window and loads HTM
 
 ## JavaScript and TypeScript
 
-Both use the same ES module and [SpiderMonkey runtime](https://github.com/goccy/go-spidermonkey). The CLI resolves `mygobind` internally. Install the [package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.4) for editor completions and TypeScript declarations in your own project.
+Both use the same ES module and [SpiderMonkey runtime](https://github.com/goccy/go-spidermonkey). The CLI resolves `mygobind` internally. Install the [package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.5) for editor completions and TypeScript declarations in your own project.
 
 ```sh
-npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.4/mygobind-0.1.0-experimental.4.tgz
+npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.5/mygobind-0.1.0-experimental.5.tgz
 ```
 
 The module requires the desktop host. Browser APIs such as `document` live inside the WebView. The builder bundles local imports and installed npm packages from the entry directory. It resolves `mygobind` and supported `node:` built-ins through SpiderMonkey’s Node compatibility layer. See [runtime permissions](/permissions). Both the default import and [named imports](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import) are supported. For example, `import { newWindow, pageLoadHtml } from "mygobind"` lets you call those functions directly.

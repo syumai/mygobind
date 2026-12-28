@@ -5,6 +5,18 @@ description: Bundle a web app, open a native window and test the rendered page.
 
 These [desktop examples](https://github.com/syumai/mygobind/tree/main/examples/frameworks) run framework code inside the executable. They need a system WebView. None starts a development server or requires a listening socket. Run the tests from the repository root with Go 1.27.5 or newer, Git, Python 3 and an active desktop session. The script downloads build dependencies and stores executables in bin/.
 
+## Desktop features
+
+The three apps use MyGo to set the window title from the current page, open the system print panel and ask for confirmation before deleting a record. Open a detail page to try **Print** and **Delete**. The desktop entry handles only known local action URLs. The page never receives unrestricted access to MyGo.
+
+| Example | Try it | Session storage |
+| --- | --- | --- |
+| [Stockroom](https://github.com/syumai/mygobind/tree/main/examples/frameworks/rails) | Edit a quantity and check the low-stock filter | Active Record and SQLite in the private Ruby filesystem |
+| [Wayfinder](https://github.com/syumai/mygobind/tree/main/examples/frameworks/laravel) | Plan a walk and filter by duration | Eloquent and SQLite in a private temporary directory |
+| [Fieldnotes](https://github.com/syumai/mygobind/tree/main/examples/frameworks/hono) | Write a note and search its contents | In-memory Hono worker |
+
+**All three examples reset on quit.** The smoke tests create, read, update and delete sample records through the WebView. They check the native title and render a PDF in memory instead of opening the print panel. Test mode automatically accepts deletion for its own sample data. Run without `--smoke` for interactive dialogs.
+
 ## Hono on SpiderMonkey
 
 **Fieldnotes** is a small notebook built with Hono. It renders a list, detail pages, a creation form and an editor. You can search notes, change a title and delete an entry. Notes live in memory for the current session. Quitting resets the notebook.
@@ -61,16 +73,20 @@ Use a dedicated staging directory for the server application. For example, the f
 
 ```json
 {
-  "name": "Laravel",
-  "mygobind": { "entry": "main.php", "webRoot": "web" }
+  "name": "Wayfinder",
+  "mygobind": {
+    "entry": "main.php",
+    "webRoot": "web",
+    "permissions": { "webTemp": true }
+  }
 }
 ```
 
-Run `mygobind build` from this project. The entry creates a window and calls `MyGo::pageLoadUrl($window, 'app://localhost/')`. For Rails, use a Ruby entry and `MyGo.page_load_url(window, "app://localhost/hello/Rails")`.
+Run `mygobind build` from this project. The entry creates a window and calls `MyGo::pageLoadUrl($window, 'app://localhost/')`. For Rails, use a Ruby entry and `MyGo.page_load_url(window, "app://localhost/")`.
 
 MyGo forwards requests for the app scheme to an in-process handler. The handler uses a separate guest with a private copy of the bundled files. Desktop script permissions do not grant that guest host files, environment variables or subprocess access. Treat all bundled code and pages as trusted. Keep external content out of this window. Review [runtime permissions](/permissions) and [distribution requirements](/distribution).
 
-**Inspect the entire staging tree.** Every regular file outside .git can become part of the executable. Remove credentials, logs, caches containing user data and unnecessary dependencies. Packaging rejects symlinks, special files, .env files and master.key. The executable provides no secrecy. Changes to guest files disappear when the guest closes.
+**Inspect the entire staging tree.** Every regular file outside .git can become part of the executable. Remove credentials, logs, caches containing user data and unnecessary dependencies. Packaging rejects symlinks, special files, .env files and master.key. The executable provides no secrecy. The staging script merges each sample’s web directory and the shared CSS and JavaScript into the bundle.
 
 ### Rails
 
@@ -81,17 +97,19 @@ scripts/frameworks.sh rails
 bin/rails
 ```
 
-The sample uses Rails 8.1.4.1 and ERB. The test checks the rendered heading, navigates from /hello/Rails to /hello/Ruby and checks the updated heading. The builder does not install gems. Applications requiring arbitrary native extensions, sockets or background workers need separate compatibility testing.
+Stockroom uses Rails 8.1.4.1, ERB and Active Record. Its dashboard shows totals and low-stock counts. Add an item with a name, quantity and location. Change the quantity to two, select **Under 5 units**, then open the item to print its stock card. The server validates changes before saving them to SQLite.
+
+The builder does not install gems. Applications requiring arbitrary native extensions, sockets or background workers need separate compatibility testing.
 
 ### Laravel
 
-Install Composer 2 and PHP 8.6 on the build machine. The test script fetches [Tokyo on foot](https://github.com/syumai/go-php-examples/tree/f0ff7fab8a4aa1ce611e07ee23a845908c43cffe/laravel) and installs production dependencies from composer.lock. Set `LARAVEL_ROOT` to reuse an installed sample. Include the installed vendor directory, application files and public/index.php. The handler sends requests to the PHP front controller. This example uses inline styles and stateless routes.
+Install Composer 2 and PHP 8.6 on the build machine. The test script fetches [Tokyo on foot](https://github.com/syumai/go-php-examples/tree/f0ff7fab8a4aa1ce611e07ee23a845908c43cffe/laravel) and installs production dependencies from composer.lock. Set `LARAVEL_ROOT` to reuse an installed sample. Include the installed vendor directory, application files and public/index.php. The handler sends requests to the PHP front controller. Wayfinder adds an Eloquent model, input validation, a Blade interface and a SQLite database. Create a walk, enter its itinerary, then change its duration. The dashboard recalculates the total for the selected time range. Open a walk to print the itinerary.
 
 ```sh
 scripts/frameworks.sh laravel
 bin/laravel
 ```
 
-The test reads the Blade heading, clicks the 40-minute filter and checks the selected link after navigation. Test custom static assets, persistence, forms and session middleware separately.
+PHP creates a fresh interpreter per request. The example explicitly enables [webTemp](/permissions) so the interpreters share one private writable copy of the web root. This keeps the SQLite database and compiled Blade views available across navigations. A normal shutdown removes the copy. Forced termination may leave files in the OS temporary directory.
 
 The test script accepts multiple targets, for example `scripts/frameworks.sh rails hono laravel`. The generated binaries accept `--smoke` to repeat the hidden WebView check.

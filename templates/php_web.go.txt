@@ -1,15 +1,33 @@
 package main
 
 import (
-	php "github.com/syumai/go-php"
-	"github.com/syumai/go-php/phphttp"
 	"io/fs"
 	"net/http"
+	"os"
+
+	php "github.com/syumai/go-php"
+	"github.com/syumai/go-php/phphttp"
 )
 
-func webHandler(root fs.FS) (http.Handler, func(), error) {
+func webHandler(root fs.FS, temp bool) (http.Handler, func(), error) {
 	if _, err := fs.Stat(root, "public/index.php"); err != nil {
 		return nil, nil, err
 	}
-	return phphttp.Handler(php.Config{FS: root}, "public/index.php"), func() {}, nil
+	cfg := php.Config{FS: root}
+	cleanup := func() {}
+	if temp {
+		// PHP starts a new interpreter on every request. Only the opt-in
+		// private working copy shares SQLite files and compiled views.
+		dir, err := os.MkdirTemp("", "mygobind-php-*")
+		if err != nil {
+			return nil, nil, err
+		}
+		cleanup = func() { os.RemoveAll(dir) }
+		if err = os.CopyFS(dir, root); err != nil {
+			cleanup()
+			return nil, nil, err
+		}
+		cfg = php.Config{Root: dir}
+	}
+	return phphttp.Handler(cfg, "public/index.php"), cleanup, nil
 }
