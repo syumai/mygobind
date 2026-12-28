@@ -9,8 +9,11 @@
     "deploy": "npm run build && cf deploy dist"
   },
   "devDependencies": {
+    "@fontsource-variable/dm-sans": "6.0.0",
+    "@fontsource/ibm-plex-mono": "6.0.1",
     "blume": "2.3.2",
     "cf": "1.4.0",
+    "shiki": "4.8.2",
     "typescript": "7.1.2"
   }
 }

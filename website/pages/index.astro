@@ -1,0 +1,178 @@
+---
+import "@fontsource-variable/dm-sans";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import { readFile } from "node:fs/promises";
+import { codeToHtml } from "shiki";
+
+const repo = "https://github.com/syumai/mygobind";
+const install = "go install github.com/syumai/mygobind@v0.1.0-experimental.1";
+const samples = await Promise.all([
+  ["TypeScript", "ts"], ["JavaScript", "js"], ["Python", "py"], ["PHP", "php"], ["Perl", "pl"]
+].map(async ([name, ext]) => {
+  const source = (await readFile("../examples/hello." + ext, "utf8")).trim();
+  const html = await codeToHtml(source, { lang: ext === "pl" ? "perl" : ext, theme: "github-dark" });
+  return { name, ext, html };
+}));
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>mygobind · Desktop apps from a single script</title>
+  <meta property="og:title" content="mygobind · Desktop apps from a single script" />
+  <meta property="og:url" content="https://mygobind.syumai.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://mygobind.syumai.dev/og/index.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="description" content="Build a standalone desktop app from TypeScript, JavaScript, Python, PHP or Perl. Powered by MyGo and an embedded interpreter." />
+  <link rel="icon" href="/mark.svg" />
+  <link rel="canonical" href="https://mygobind.syumai.dev/" />
+</head>
+<body>
+  <header><nav aria-label="Main">
+    <a class="brand" href="/"><img src="/mark.svg" width="36" height="36" alt="" />mygobind</a>
+    <a href="/getting-started">Docs</a><a href="/api">API</a>
+    <a href={repo}>GitHub <span aria-hidden="true">↗</span></a>
+  </nav></header>
+  <main>
+    <section class="hero">
+      <div>
+        <a class="version" href={repo + "/releases/tag/v0.1.0-experimental.1"}><i></i> Experimental <span>v0.1.0</span></a>
+        <h1>Your script,<br/><em>on the desktop.</em></h1>
+        <p>Turn a single script into a desktop app with MyGo. Ship one executable with the interpreter built in.</p>
+        <div class="links"><a class="primary" href="/getting-started">Get started <span aria-hidden="true">→</span></a><a href="/api">API reference</a></div>
+      </div>
+      <img class="scene" src="/landscape.svg" width="560" height="420" alt="An illustrated desktop window showing a mountain lake and a small code editor." />
+    </section>
+    <section class="demo" aria-labelledby="demo-heading">
+      <h2 id="demo-heading">Open a window in your language</h2>
+      <div class="editor">
+        <div class="toolbar">
+          <div class="tabs" role="group" aria-label="Example language">
+            {samples.map(({ name, ext }, i) => <button data-lang={ext} aria-pressed={i === 0} aria-controls={"code-"+ext}>{name}</button>)}
+          </div>
+          <button class="copy" data-copy="code">Copy code</button>
+        </div>
+        {samples.map(({ name, ext, html }, i) => <div class="snippet" aria-label={name} id={"code-"+ext} hidden={i!==0} set:html={html}/>)}
+        <div class="command"><code id="build">mygobind build --allow NewWindow,Page.LoadHTML -o hello hello.ts</code><button class="copy" data-copy="build">Copy command</button></div>
+      </div>
+      <p>Save the example as <code id="filename">hello.ts</code>, then run the build command. <a href="/languages">See language guides →</a></p>
+    </section>
+    <section class="install">
+      <h2>Install the CLI</h2>
+      <p>Build with Go 1.27.5 or later. Your users only need the system WebView.</p>
+      <div class="command"><code id="install">{install}</code><button class="copy" data-copy="install">Copy</button></div>
+    </section>
+    <section class="guides" aria-label="Documentation">
+      <a href="/events"><strong>Values and events ↗</strong>Handle page loads and window events.</a>
+      <a href="/permissions"><strong>Permissions ↗</strong>Choose which native APIs a script can call.</a>
+      <a href="/distribution"><strong>Runtime licenses ↗</strong>Check distribution and source obligations.</a>
+    </section>
+  </main>
+  <footer><span>mygobind · Experimental</span><a href={repo+"/blob/main/LICENSE"}>MIT license</a><a href="/font-licenses.txt">Fonts</a><a href={repo}>GitHub ↗</a></footer>
+</body>
+</html>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-lang]");
+  for (const button of buttons) {
+    button.onclick = () => {
+      for (const other of buttons) {
+        other.setAttribute("aria-pressed", String(other === button));
+        document.getElementById("code-"+other.dataset.lang)!.hidden = other !== button;
+      }
+      const file = "hello."+button.dataset.lang;
+      document.querySelector("#filename")!.textContent = file;
+      document.querySelector("#build")!.textContent = "mygobind build --allow NewWindow,Page.LoadHTML -o hello "+file;
+    };
+  }
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    const label = button.textContent;
+    let reset: number;
+    button.onclick = async () => {
+      const target = button.dataset.copy === "code" ? ".snippet:not([hidden]) code" : "#"+button.dataset.copy;
+      const node = document.querySelector(target)!;
+      try {
+        await navigator.clipboard.writeText(node.textContent!);
+        button.textContent = "Copied!";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        window.getSelection()?.removeAllRanges();
+        window.getSelection()?.addRange(range);
+        button.textContent = "Selected";
+      }
+      clearTimeout(reset);
+      reset = window.setTimeout(() => { button.textContent = label }, 1700);
+    };
+  }
+</script>
+<style>
+  :global(*){box-sizing:border-box}
+  body{--ink:#133730;--muted:#4a655f;--green:#007661;--line:#cddcd5;background:#fbfcf7;color:var(--ink);margin:0;font:17px/1.55 'DM Sans Variable',sans-serif}
+  a{color:inherit;text-decoration:none}
+  a:hover{text-decoration:underline;text-underline-offset:4px}
+  header{border-bottom:1px solid var(--line)}
+  nav,main,footer{width:min(1120px,90%);margin:auto}
+  nav,footer,.brand,.links,.toolbar,.tabs,.command{display:flex;align-items:center}
+  nav{height:78px;gap:32px;font-weight:600;font-size:16px}
+  .brand{gap:9px;font-size:25px;letter-spacing:-1.1px;font-weight:850;margin-right:auto}
+  .brand:hover,.links a:hover,.version:hover{text-decoration:none}
+  .hero{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:2%;padding:68px 0 82px}
+  .scene{width:100%;height:auto}
+  .version{display:inline-flex;gap:9px;align-items:center;font-size:13px;font-weight:700;border:1px solid #ccdcd0;background:#eff6eb;border-radius:40px;padding:4px 12px}
+  .version i{width:8px;height:8px;border-radius:100%;background:#ed884c}
+  .version span{font-weight:500;color:var(--muted);border-left:1px solid var(--line);padding-left:9px}
+  h1{font-size:clamp(49px,5.45vw,73px);letter-spacing:-.064em;line-height:1.01;margin:22px 0;font-weight:800}
+  em{color:var(--green);font-style:normal}
+  p{color:var(--muted);margin:10px 0 20px}
+  .hero p{font-size:clamp(18px,1.65vw,21px);max-width:485px;margin:0 0 29px}
+  .links{gap:14px}
+  .links a{border:1px solid #aec6bc;display:inline-flex;gap:18px;align-items:center;height:51px;padding:0 21px;border-radius:10px;font-size:16px;font-weight:700}
+  .links a:hover{background:#edf3ed}
+  .links .primary{background:var(--green);border-color:var(--green);color:white}
+  .links .primary:hover{background:#005949}
+  .primary span{font-size:22px}
+  h2{font-size:clamp(28px,3.1vw,40px);letter-spacing:-.046em;line-height:1.15;margin:0;font-weight:750}
+  .editor{background:#112e2e;color:#fbfcf7;border-radius:16px;overflow:hidden;margin-top:25px;box-shadow:0 6px 0 #d9e7de}
+  .toolbar,.command{justify-content:space-between;gap:12px;padding:0 26px}
+  .toolbar{border-bottom:1px solid #34514e}
+  .tabs{gap:28px;flex-wrap:wrap}
+  button{background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0}
+  .tabs button{height:60px;font-size:16px;color:#bdd2cc;font-weight:600;border-bottom:3px solid transparent;padding-top:3px}
+  .tabs [aria-pressed=true]{color:#89f1c7;border-color:currentColor}
+  .tabs button:hover{color:white}
+  .copy{font-size:13px;font-weight:600;border:1px solid #54726b;border-radius:7px;padding:5px 10px;flex:none}
+  .copy:hover{background:#ffffff22}
+  .snippet :global(pre){padding:24px 28px;min-height:175px;overflow:auto;background:transparent!important;margin:0}
+  :global(code){font:15px/1.85 'IBM Plex Mono',monospace}
+  .command{padding-block:16px;border-top:1px solid #34514e}
+  .command code{overflow-wrap:anywhere}
+  .editor .command code{color:#a6f5cd}
+  .demo p{margin-top:23px;font-size:16px}
+  .demo p a{color:var(--green);font-weight:700}
+  .install{margin:70px 0}
+  .install .command{background:#e9f3eb;border:1px solid var(--line);border-radius:12px}
+  .guides{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;padding:38px 0 62px;border-top:1px solid var(--line)}
+  .guides a{color:var(--muted);font-size:16px}
+  strong{display:block;font-size:21px;color:var(--ink);letter-spacing:-.6px;margin-bottom:6px}
+  footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);gap:22px;font-size:14px;flex-wrap:wrap}
+  footer span{margin-right:auto}
+  @media(max-width:850px){
+    .hero{grid-template-columns:1fr;padding:42px 0 48px;gap:24px}
+    .scene{max-width:420px;justify-self:center}
+    .hero p{max-width:560px}
+    .guides{grid-template-columns:1fr;gap:24px}
+    nav{gap:17px;height:68px;font-size:14px}
+    .brand{font-size:21px;gap:5px}
+    .brand img{width:30px}
+    .links a{font-size:15px;padding:0 15px;height:46px;gap:10px}
+    .tabs{gap:4px 15px}
+    .tabs button{height:40px;font-size:14px}
+    .toolbar,.command{padding:13px 17px;flex-wrap:wrap}
+    .snippet :global(pre){padding:16px;min-height:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+    :global(code){font-size:13px}
+    .install{margin:45px 0}
+  }
+  @media(max-width:400px){nav{gap:12px}.brand{font-size:19px}nav span{display:none}h1{font-size:44px}.links{gap:8px}.links a{font-size:14px;padding:0 12px}}
+</style>

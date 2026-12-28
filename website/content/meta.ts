@@ -1,1 +1,1 @@
-export default { pages: ["index", "languages", "permissions", "events", "api", "generation", "distribution"] };
+export default { pages: ["getting-started", "languages", "permissions", "events", "api", "generation", "distribution"] };
