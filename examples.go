@@ -112,21 +112,19 @@ func runExample(op, name, output string) error {
 			output += ".exe"
 		}
 	}
-	spec, err := resolveBuild(input, "", output, nil)
+	spec, err := resolveBuild(op, input, "", output, nil)
 	if err != nil {
 		return err
 	}
-	if err := build(spec); err != nil {
+	if op == "run" {
+		return buildAndRun(spec, nil)
+	}
+	if err := build(context.Background(), spec); err != nil {
 		return err
 	}
 	if op == "build" {
 		fmt.Println(output)
 		return nil
-	}
-	if op == "run" {
-		cmd := exec.Command(output)
-		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
-		return cmd.Run()
 	}
 	temp := filepath.Join(work, "temp")
 	if err := os.Mkdir(temp, 0700); err != nil {

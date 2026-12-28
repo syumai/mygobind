@@ -26,7 +26,7 @@ Save this next to `hello.ts`. The optional [schema](https://mygobind.syumai.dev/
 }
 ```
 
-Run `mygobind build` in that directory. On macOS, the executable is `dist/Hello`. The repository includes a [minimal example project](https://github.com/syumai/mygobind/tree/main/examples/hello). Build it with `mygobind build examples/hello`.
+Run `mygobind run` in that directory to launch the app. Use `mygobind build` to keep the executable. On macOS, the executable is `dist/Hello`. The repository includes a [minimal example project](https://github.com/syumai/mygobind/tree/main/examples/hello). Build it with `mygobind build examples/hello`.
 
 | Field | Behavior |
 | --- | --- |
@@ -55,7 +55,7 @@ export default {
 };
 ```
 
-The loader uses Bun when available, otherwise Node.js with TypeScript stripping support (Node 24 recommended). It accepts a default object, a promise, or a function receiving `{ command: "build" }`. If you import MyGo's defineConfig helper, install mygo-cli in the project. The extension fields are specific to mygobind.
+The loader uses Bun when available, otherwise Node.js with TypeScript stripping support (Node 24 recommended). It accepts a default object, a promise, or a function receiving `{ command: "run" }` or `{ command: "build" }` according to the CLI command. If you import MyGo's defineConfig helper, install mygo-cli in the project. The extension fields are specific to mygobind.
 
 ## Bundled web applications
 
@@ -63,6 +63,7 @@ For JavaScript and TypeScript, use `mygobind.webEntry` to serve a [Hono applicat
 
 ## Command precedence
 
+- `run` follows the same discovery and permission rules as `build`. It always uses a temporary output path. Only `build` accepts `-o`.
 - `mygobind build` and `mygobind build ./project` look in exactly that directory. Two config files produce an error.
 - `mygobind build --config ./project/local.json` selects a specific file. Its directory becomes the project root.
 - `mygobind build -o ./preview ./project` overrides the output file, relative to the calling directory.

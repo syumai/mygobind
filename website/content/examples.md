@@ -10,7 +10,7 @@ Start with **Hello** to open your first window, or pick a framework to try a com
 Install the CLI with Go 1.27.5 or newer and put the Go bin directory on your PATH.
 
 ```sh
-go install github.com/syumai/mygobind@v0.1.0-experimental.6
+go install github.com/syumai/mygobind@v0.1.0-experimental.7
 mygobind example list
 mygobind example run hello-py
 ```

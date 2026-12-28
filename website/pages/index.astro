@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import { codeToHtml } from "shiki";
 
 const repo = "https://github.com/syumai/mygobind";
-const install = "go install github.com/syumai/mygobind@v0.1.0-experimental.6";
+const install = "go install github.com/syumai/mygobind@v0.1.0-experimental.7";
 const samples = await Promise.all([
   ["TypeScript", "ts"], ["JavaScript", "js"], ["Python", "py"], ["PHP", "php"], ["Perl", "pl"], ["Ruby", "rb"]
 ].map(async ([name, ext]) => {
@@ -38,7 +38,7 @@ const samples = await Promise.all([
   <main>
     <section class="hero">
       <div>
-        <a class="version" href={repo + "/releases/tag/v0.1.0-experimental.6"}><i></i> Experimental <span>v0.1.0</span></a>
+        <a class="version" href={repo + "/releases/tag/v0.1.0-experimental.7"}><i></i> Experimental <span>v0.1.0</span></a>
         <h1>Your script,<br/><em>on the desktop.</em></h1>
         <p>Turn a single script into a desktop app with MyGo. Ship one executable with the interpreter built in.</p>
         <div class="links"><a class="primary" href="/getting-started">Get started <span aria-hidden="true">→</span></a><a href="/api">API reference</a></div>
@@ -55,9 +55,9 @@ const samples = await Promise.all([
           <button class="copy" data-copy="code">Copy code</button>
         </div>
         {samples.map(({ name, ext, html }, i) => <div class="snippet" aria-label={name} id={"code-"+ext} hidden={i!==0} set:html={html}/>)}
-        <div class="command"><code id="build">mygobind build -o hello hello.ts</code><button class="copy" data-copy="build">Copy command</button></div>
+        <div class="command"><code id="build">mygobind run hello.ts</code><button class="copy" data-copy="build">Copy command</button></div>
       </div>
-      <p>Save the example as <code id="filename">hello.ts</code>, then run the build command. <a href="/examples">Build and run examples →</a> · <a href="/configuration">Project configuration →</a> · <a href="/frameworks">Rails, Hono and Laravel →</a></p>
+      <p>Save the example as <code id="filename">hello.ts</code>, then run the command above. <a href="/examples">Build and run examples →</a> · <a href="/configuration">Project configuration →</a> · <a href="/frameworks">Rails, Hono and Laravel →</a></p>
     </section>
     <section class="install">
       <h2>Install the CLI</h2>
@@ -83,7 +83,7 @@ const samples = await Promise.all([
       }
       const file = "hello."+button.dataset.lang;
       document.querySelector("#filename")!.textContent = file;
-      document.querySelector("#build")!.textContent = "mygobind build -o hello "+file;
+      document.querySelector("#build")!.textContent = "mygobind run "+file;
     };
   }
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {

@@ -16,7 +16,7 @@ go build -o bin/mygobind .
 
 ## Choose a script
 
-Run the build and launch commands in one row. Close the window to quit.
+Launch a script directly with `bin/mygobind run examples/hello/hello.py` or run the whole project with `bin/mygobind run examples/hello`. To keep the executable, use the build and launch commands in one row. Close the window to quit.
 
 | Source | Build | Launch |
 | --- | --- | --- |

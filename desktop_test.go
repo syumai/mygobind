@@ -142,3 +142,67 @@ MyGo.app_quit`, prefix))
 		}
 	}
 }
+
+// Exercise run through the real CLI, with a working directory outside the repo.
+func TestDesktopRun(t *testing.T) {
+	root := t.TempDir()
+	cli := filepath.Join(root, "mygobind")
+	if out, err := exec.Command("go", "build", "-o", cli, ".").CombinedOutput(); err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+	project := filepath.Join(root, "My Project")
+	if err := os.Mkdir(project, 0700); err != nil {
+		t.Fatal(err)
+	}
+	put(t, filepath.Join(project, "mygo.json"), `{"name":"Quick Run","out":"release","mygobind":{"entry":"main.py","permissions":{"env":["MYGOBIND_RUN"]}}}`)
+	put(t, filepath.Join(project, "main.py"), `import mygobind as mygo
+import os
+assert mygo.args() == ["--mode", "two words", "--allow", "日本語"]
+assert os.getenv("MYGOBIND_RUN") == "yes"
+assert mygo.app_name() == "Quick Run"
+print("project started")
+mygo.app_quit()`)
+	put(t, filepath.Join(project, "solo.py"), `import mygobind as mygo
+import os
+assert os.getenv("MYGOBIND_RUN") is None
+print("script started")
+mygo.app_quit()`)
+	put(t, filepath.Join(project, "bad.py"), `raise RuntimeError("expected failure")`)
+	tmp := t.TempDir()
+	for _, tc := range []struct {
+		dir  string
+		args []string
+		want string
+		fail bool
+	}{
+		{project, nil, "project started", false},
+		{root, []string{"My Project"}, "project started", false},
+		{root, []string{"--config", "My Project/mygo.json"}, "project started", false},
+		{project, []string{"solo.py"}, "script started", false},
+		{project, []string{"bad.py"}, "expected failure", true},
+	} {
+		args := append([]string{"run"}, tc.args...)
+		args = append(args, "--", "--mode", "two words", "--allow", "日本語")
+		ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
+		cmd := exec.CommandContext(ctx, cli, args...)
+		cmd.Dir = tc.dir
+		cmd.Env = append(os.Environ(), "MYGOBIND_RUN=yes", "TMPDIR="+tmp, "TMP="+tmp, "TEMP="+tmp)
+		out, err := cmd.CombinedOutput()
+		cancel()
+		if (err != nil) != tc.fail || !strings.Contains(string(out), tc.want) {
+			t.Fatalf("%v: %v: %s", args, err, out)
+		}
+		if _, err := os.Stat(filepath.Join(project, "release")); !os.IsNotExist(err) {
+			t.Fatal("run wrote to configured output directory")
+		}
+		files, err := os.ReadDir(tmp)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, f := range files {
+			if strings.HasPrefix(f.Name(), "mygobind-run-") {
+				t.Fatalf("left temporary directory %q", f.Name())
+			}
+		}
+	}
+}

@@ -7,7 +7,7 @@ Start with [Hello](hello/) to open a native window in one of six languages. Choo
 The CLI bundles all nine examples. Try a greeting with Go 1.27.5 or newer and a desktop session.
 
 ```sh
-go install github.com/syumai/mygobind@v0.1.0-experimental.6
+go install github.com/syumai/mygobind@v0.1.0-experimental.7
 mygobind example list
 mygobind example run hello-ts
 ```

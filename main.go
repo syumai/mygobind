@@ -2,14 +2,17 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/evanw/esbuild/pkg/api"
@@ -28,12 +31,20 @@ var langs = map[string]language{".rb": {"ruby", "mygobind.rb"}, ".pl": {"perl", 
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
+		if exit, ok := err.(*exec.ExitError); ok && exit.ExitCode() > 0 {
+			os.Exit(exit.ExitCode())
+		}
 		fmt.Fprintln(os.Stderr, "mygobind:", err)
 		os.Exit(1)
 	}
 }
 
-const usage = "Experimental — usage: mygobind build [--allow Method,Method] [-o output] [script | project-dir | --config file]\n       mygobind example {list|build|run|test} [NAME...]\n       mygobind methods\n       mygobind notices {cli,pl,js,ts,py,php,rb}"
+const usage = `Experimental — usage:
+  mygobind run [--allow Method,Method] [script | project-dir | --config file] [-- app-args...]
+  mygobind build [--allow Method,Method] [-o output] [script | project-dir | --config file]
+  mygobind example {list|build|run|test} [NAME...]
+  mygobind methods
+  mygobind notices {cli,pl,js,ts,py,php,rb}`
 
 func run(args []string) error {
 	if len(args) > 0 && args[0] == "example" {
@@ -66,11 +77,18 @@ func run(args []string) error {
 		fmt.Println(usage)
 		return nil
 	}
-	if len(args) == 0 || args[0] != "build" {
+	if len(args) == 0 || (args[0] != "build" && args[0] != "run") {
 		return fmt.Errorf("%s", usage)
 	}
-	f := flag.NewFlagSet("build", flag.ContinueOnError)
-	out := f.String("o", "", "output executable")
+	command := args[0]
+	f := flag.NewFlagSet(command, flag.ContinueOnError)
+	var out string
+	var appArgs []string
+	if command == "build" {
+		f.StringVar(&out, "o", "", "output executable")
+	} else if i := slices.Index(args, "--"); i >= 0 {
+		args, appArgs = args[:i], args[i+1:]
+	}
 	config := f.String("config", "", "project configuration (.json or .ts)")
 	var grants []string
 	f.Func("allow", "comma-separated MyGo methods (repeatable)", func(s string) error {
@@ -93,14 +111,41 @@ func run(args []string) error {
 	if f.NArg() > 1 {
 		return fmt.Errorf("%s", usage)
 	}
-	spec, err := resolveBuild(f.Arg(0), *config, *out, grants)
+	spec, err := resolveBuild(command, f.Arg(0), *config, out, grants)
 	if err != nil {
 		return err
 	}
-	return build(spec)
+	if command == "run" {
+		dir, err := os.MkdirTemp("", "mygobind-run-*")
+		if err != nil {
+			return err
+		}
+		defer os.RemoveAll(dir)
+		name := spec.name
+		if name == "" {
+			name = "app"
+		}
+		if windowsTarget() {
+			name += ".exe"
+		}
+		spec.output = filepath.Join(dir, name)
+		return buildAndRun(spec, appArgs)
+	}
+	return build(context.Background(), spec)
 }
 
-func build(spec buildSpec) error {
+func buildAndRun(spec buildSpec, args []string) error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	if err := build(ctx, spec); err != nil {
+		return err
+	}
+	cmd := exec.CommandContext(ctx, spec.output, args...)
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	return cmd.Run()
+}
+
+func build(ctx context.Context, spec buildSpec) error {
 	input, out := spec.input, spec.output
 	ext := filepath.Ext(input)
 	l, ok := langs[strings.ToLower(ext)]
@@ -156,7 +201,7 @@ func build(spec buildSpec) error {
 		const vm = "github.com/syumai/go-ruby/internal/internal/wasm2go/"
 		buildArgs = append(buildArgs, "-tags=mygobind_ruby", "-gcflags="+vm+"...=-N -l", "-gcflags="+vm+"p13=-l")
 	}
-	cmd := exec.Command("go", append(buildArgs, "-o", dest, ".")...)
+	cmd := exec.CommandContext(ctx, "go", append(buildArgs, "-o", dest, ".")...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	cmd.Stdout = os.Stdout

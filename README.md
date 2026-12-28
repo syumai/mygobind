@@ -4,12 +4,28 @@
 
 Build a desktop application from a single Perl, JavaScript, TypeScript, Python, Ruby or PHP script. The executable embeds one interpreter, a generated binding library and [MyGo](https://github.com/egoist/mygo). The target machine uses its system WebView.
 
-## Run a bundled example
+## Install and run
 
-Install the CLI with Go 1.27.5 or newer. With the Go bin directory on your PATH, run these commands from any directory.
+Install the CLI with Go 1.27.5 or newer. Add the Go bin directory to your PATH.
 
 ```sh
-go install github.com/syumai/mygobind@v0.1.0-experimental.6
+go install github.com/syumai/mygobind@v0.1.0-experimental.7
+```
+
+Run your own app from a directory containing `mygo.json` or `mygo.config.ts`. You can also specify a project directory, a config file or a standalone script.
+
+```sh
+mygobind run
+mygobind run ./project
+mygobind run --config ./project/local.json
+mygobind run hello.ts -- --mode preview
+```
+
+`run` builds a temporary executable, launches it in the caller's working directory and removes it on exit. Arguments after `--` go to the app. Project runs use the same [permission settings](website/content/permissions.md) as builds. A script path skips project configuration. Use `mygobind build` to keep the executable.
+
+## Run a bundled example
+
+```sh
 mygobind example list
 mygobind example run hello-py
 ```
@@ -58,10 +74,10 @@ Run `go run . example test` to fetch the sample apps, build standalone executabl
 
 ## JavaScript and TypeScript
 
-Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.6).
+Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.7).
 
 ```sh
-npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.6/mygobind-0.1.0-experimental.6.tgz
+npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.7/mygobind-0.1.0-experimental.7.tgz
 ```
 
 The package needs the desktop host at runtime. See [examples for all six languages](https://mygobind.syumai.dev/languages).

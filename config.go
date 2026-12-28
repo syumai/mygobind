@@ -64,7 +64,7 @@ func projectFile(root string) (string, error) {
 }
 
 // A script argument never implicitly discovers or executes project code.
-func resolveBuild(arg, config, output string, grants []string) (buildSpec, error) {
+func resolveBuild(command, arg, config, output string, grants []string) (buildSpec, error) {
 	var spec buildSpec
 	if config != "" && arg != "" {
 		return spec, fmt.Errorf("use either --config or an input path")
@@ -97,7 +97,7 @@ func resolveBuild(arg, config, output string, grants []string) (buildSpec, error
 	case ".json":
 		data, err = os.ReadFile(file)
 	case ".ts":
-		data, err = loadTypeScriptConfig(file)
+		data, err = loadTypeScriptConfig(file, command)
 	default:
 		return spec, fmt.Errorf("expected a .json or .ts configuration file")
 	}
@@ -198,7 +198,7 @@ func parseProject(root string, data []byte) (buildSpec, error) {
 
 // As with MyGo, TypeScript configuration is trusted build-time code. Use a
 // separate output file so console output cannot change the serialized policy.
-func loadTypeScriptConfig(file string) ([]byte, error) {
+func loadTypeScriptConfig(file, command string) ([]byte, error) {
 	dir, err := os.MkdirTemp("", "mygobind-config-")
 	if err != nil {
 		return nil, err
@@ -214,7 +214,7 @@ func loadTypeScriptConfig(file string) ([]byte, error) {
 		return nil, fmt.Errorf("TypeScript config requires Bun or Node.js with TypeScript support")
 	}
 	cmd.Dir = filepath.Dir(file)
-	cmd.Env = append(os.Environ(), "MYGO_CONFIG_FILE="+file, "MYGO_CONFIG_COMMAND=build", "MYGO_CONFIG_OUT="+result)
+	cmd.Env = append(os.Environ(), "MYGO_CONFIG_FILE="+file, "MYGO_CONFIG_COMMAND="+command, "MYGO_CONFIG_OUT="+result)
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr
 	cmd.Stdin = strings.NewReader(`
@@ -222,7 +222,7 @@ import {pathToFileURL} from "node:url";
 import {writeFileSync} from "node:fs";
 const imported = await import(pathToFileURL(process.env.MYGO_CONFIG_FILE).href);
 const config = await imported.default;
-const value = typeof config === "function" ? await config({command:"build"}) : config;
+const value = typeof config === "function" ? await config({command:process.env.MYGO_CONFIG_COMMAND}) : config;
 writeFileSync(process.env.MYGO_CONFIG_OUT, JSON.stringify(value));
 `)
 	if err := cmd.Run(); err != nil {

@@ -65,7 +65,7 @@ app.get("/notes", c => c.html('<h1>Notes</h1><a href="/">Home</a>'));
 export default app;
 ```
 
-Run `mygobind build` from the project directory and launch `dist/Notebook`. The builder bundles the desktop entry and the worker module separately. The embedded SpiderMonkey worker handles requests for `app://localhost/` through MyGo's protocol handler. One worker processes requests serially and keeps module state across page loads. No Cloudflare account or deployment is required.
+Launch the project with `mygobind run` from its directory. Use `mygobind build` to save `dist/Notebook`. The builder bundles the desktop entry and the worker module separately. The embedded SpiderMonkey worker handles requests for `app://localhost/` through MyGo's protocol handler. One worker processes requests serially and keeps module state across page loads. No Cloudflare account or deployment is required.
 
 Use relative links and same-origin fetch paths. The worker sees an HTTP-style request URL internally. Serve CSS, images and browser scripts from routes. The bundler includes imported JavaScript dependencies and expects one ES module as output. The worker has Web APIs and no Node built-ins or desktop bridge. It inherits output settings only. See [runtime permissions](/permissions).
 
@@ -84,7 +84,7 @@ Use a dedicated staging directory for the server application. For example, the f
 }
 ```
 
-Run `mygobind build` from this project. The entry creates a window and calls `MyGo::pageLoadUrl($window, 'app://localhost/')`. For Rails, use a Ruby entry and `MyGo.page_load_url(window, "app://localhost/")`.
+Launch the assembled project with `mygobind run` or save an executable with `mygobind build`. The entry creates a window and calls `MyGo::pageLoadUrl($window, 'app://localhost/')`. For Rails, use a Ruby entry and `MyGo.page_load_url(window, "app://localhost/")`.
 
 MyGo forwards requests for the app scheme to an in-process handler. The handler uses a separate guest with a private copy of the bundled files. Desktop script permissions do not grant that guest host files, environment variables or subprocess access. Treat all bundled code and pages as trusted. Keep external content out of this window. Review [runtime permissions](/permissions) and [distribution requirements](/distribution).
 
