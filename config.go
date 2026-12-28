@@ -21,10 +21,12 @@ type project struct {
 	Binding json.RawMessage `json:"mygobind"`
 }
 type bindingConfig struct {
+	WebRoot     string             `json:"webRoot"`
 	Entry       string             `json:"entry"`
 	Permissions policy.Permissions `json:"permissions"`
 }
 type buildSpec struct {
+	webRoot                      string
 	input, output, name, version string
 	permissions                  policy.Permissions
 	grants                       []string
@@ -159,7 +161,27 @@ func parseProject(root string, data []byte) (buildSpec, error) {
 	if windowsTarget() {
 		exe += ".exe"
 	}
-	return buildSpec{input: filepath.Join(root, binding.Entry), output: filepath.Join(root, cfg.Out, exe), name: cfg.Name, version: cfg.Version, permissions: binding.Permissions}, nil
+	var web string
+	if binding.WebRoot != "" {
+		if (lang.engine != "ruby" && lang.engine != "php") || !filepath.IsLocal(binding.WebRoot) || filepath.Clean(binding.WebRoot) == "." {
+			return spec, fmt.Errorf("webRoot requires a dedicated project subdirectory and a Ruby or PHP entry")
+		}
+		web = filepath.Join(root, binding.WebRoot)
+		resolved, err := filepath.EvalSymlinks(web)
+		if err != nil {
+			return spec, err
+		}
+		projectRoot, err := filepath.EvalSymlinks(root)
+		if err != nil {
+			return spec, err
+		}
+		rel, err := filepath.Rel(projectRoot, resolved)
+		if err != nil || rel == "." || !filepath.IsLocal(rel) {
+			return spec, fmt.Errorf("webRoot must resolve inside the project")
+		}
+		web = resolved
+	}
+	return buildSpec{webRoot: web, input: filepath.Join(root, binding.Entry), output: filepath.Join(root, cfg.Out, exe), name: cfg.Name, version: cfg.Version, permissions: binding.Permissions}, nil
 }
 
 // As with MyGo, TypeScript configuration is trusted build-time code. Use a

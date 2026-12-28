@@ -16,7 +16,7 @@ import (
 )
 
 //go:generate go run ./internal/generate
-//go:embed LICENSE notices/*.txt go.mod go.sum internal/host/*.go internal/policy/*.go internal/engines/*/engine.go bindings/*
+//go:embed LICENSE notices/*.txt go.mod go.sum internal/host/*.go internal/policy/*.go internal/engines/*/engine.go bindings/* templates/*
 var files embed.FS
 
 //go:embed bindings/methods.txt
@@ -24,7 +24,7 @@ var methodList string
 
 type language struct{ engine, lib string }
 
-var langs = map[string]language{".pl": {"perl", "MyGoBind.pm"}, ".py": {"python", "mygobind.py"}, ".ts": {"js", "mygobind.js"}, ".js": {"js", "mygobind.js"}, ".php": {"php", "MyGoBind.php"}}
+var langs = map[string]language{".rb": {"ruby", "mygobind.rb"}, ".pl": {"perl", "MyGoBind.pm"}, ".py": {"python", "mygobind.py"}, ".ts": {"js", "mygobind.js"}, ".js": {"js", "mygobind.js"}, ".php": {"php", "MyGoBind.php"}}
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -33,7 +33,7 @@ func main() {
 	}
 }
 
-const usage = "Experimental — usage: mygobind build [--allow Method,Method] [-o output] [script | project-dir | --config file]\n       mygobind methods\n       mygobind notices {cli,pl,js,ts,py,php}"
+const usage = "Experimental — usage: mygobind build [--allow Method,Method] [-o output] [script | project-dir | --config file]\n       mygobind methods\n       mygobind notices {cli,pl,js,ts,py,php,rb}"
 
 func run(args []string) error {
 	if len(args) == 2 && args[0] == "notices" {
@@ -138,7 +138,14 @@ func run(args []string) error {
 	if err = prepare(dir, l, source, spec); err != nil {
 		return err
 	}
-	cmd := exec.Command("go", "build", "-mod=readonly", "-trimpath", "-o", dest, ".")
+	buildArgs := []string{"build", "-mod=readonly", "-trimpath"}
+	if l.engine == "ruby" {
+		// Avoid expensive optimization of the large translated functions.
+		// Keep the CRuby interpreter loop optimized for Rails startup.
+		const vm = "github.com/syumai/go-ruby/internal/internal/wasm2go/"
+		buildArgs = append(buildArgs, "-tags=mygobind_ruby", "-gcflags="+vm+"...=-N -l", "-gcflags="+vm+"p13=-l")
+	}
+	cmd := exec.Command("go", append(buildArgs, "-o", dest, ".")...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	cmd.Stdout = os.Stdout
@@ -166,6 +173,10 @@ func prepare(dir string, l language, source []byte, spec buildSpec) error {
 	if err != nil {
 		return err
 	}
+	setup, err := prepareWeb(dir, l.engine, spec)
+	if err != nil {
+		return err
+	}
 	main := fmt.Sprintf(`package main
 import (
  _ "embed"
@@ -185,14 +196,14 @@ func main(){
  if version:=%q;version!=""{mygo.App.SetVersion(version)}
  var permissions policy.Permissions
  if err:=json.Unmarshal([]byte(%q),&permissions);err!=nil{log.Fatal(err)}
+ %s
  if err:=host.Run(engine.Open,library,source,permissions,%#v);err!=nil{log.Fatal(err)}
 }
-`, l.engine, l.lib, spec.name, spec.version, string(permissions), spec.grants)
+`, l.engine, l.lib, spec.name, spec.version, string(permissions), setup, spec.grants)
 	return os.WriteFile(filepath.Join(dir, "main.go"), []byte(main), 0600)
 }
 
-// Restrict module resolution to the generated binding. No package manager or
-// project filesystem is required to build a single-file application.
+// Resolve local modules and installed packages relative to the entry script.
 func compileJS(filename string, source []byte, ts bool) ([]byte, error) {
 	loader := api.LoaderJS
 	if ts {
@@ -209,7 +220,7 @@ func compileJS(filename string, source []byte, ts bool) ([]byte, error) {
 				return api.OnResolveResult{Path: args.Path, External: true}, nil
 			}
 			if args.Path != "mygobind" {
-				return api.OnResolveResult{}, fmt.Errorf("unsupported import %q (use mygobind or a node: built-in)", args.Path)
+				return api.OnResolveResult{}, nil
 			}
 			return api.OnResolveResult{Path: args.Path, Namespace: "embedded"}, nil
 		})
@@ -217,7 +228,7 @@ func compileJS(filename string, source []byte, ts bool) ([]byte, error) {
 			return api.OnLoadResult{Contents: &module, Loader: api.LoaderJS}, nil
 		})
 	}}
-	result := api.Build(api.BuildOptions{Stdin: &api.StdinOptions{Contents: string(source), Sourcefile: filename, Loader: loader}, Bundle: true, Write: false, Plugins: []api.Plugin{plugin}, Format: api.FormatIIFE, Target: api.ES2022})
+	result := api.Build(api.BuildOptions{Stdin: &api.StdinOptions{Contents: string(source), ResolveDir: filepath.Dir(filename), Sourcefile: filename, Loader: loader}, Bundle: true, Write: false, Plugins: []api.Plugin{plugin}, Format: api.FormatIIFE, Target: api.ES2022})
 	if len(result.Errors) > 0 {
 		return nil, fmt.Errorf("%s", strings.Join(api.FormatMessages(result.Errors, api.FormatMessagesOptions{Kind: api.ErrorMessage}), ""))
 	}

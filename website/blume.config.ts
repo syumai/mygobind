@@ -3,7 +3,7 @@ import { orama } from "blume/search";
 
 export default defineConfig({
   title: "mygobind",
-  description: "Build desktop apps in Perl, JavaScript, TypeScript, Python and PHP with MyGo.",
+  description: "Build desktop apps in Perl, JavaScript, TypeScript, Python, Ruby and PHP with MyGo.",
   logo: { text: "mygobind · Experimental", href: "/" },
   content: { root: "content" },
   theme: { accent: "teal", radius: "md", mode: "system" },

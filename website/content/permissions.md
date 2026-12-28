@@ -26,20 +26,20 @@ Replace the example directory and host with the resources your app actually need
 
 ## Runtime coverage
 
-| Permission | JS / TS | Python | Perl | PHP |
-| --- | --- | --- | --- | --- |
-| env, stdin, stdout, stderr | Yes | Yes | Yes | Yes |
-| fs | Guest / | Guest /host | Guest /host | Guest / |
-| resolve, dial | Yes | Yes | Yes | No |
-| listen | Yes | No | No | No |
-| exec | Yes | Yes | No | No |
-| clipboard, shell | Yes | Yes | Yes | Yes |
+| Permission | JS / TS | Python | Perl | PHP | Ruby |
+| --- | --- | --- | --- | --- | --- |
+| env, stdin, stdout, stderr | Yes | Yes | Yes | Yes | Yes |
+| fs | Guest / | Guest /host | Guest /host | Guest / | Snapshot / or writable /data |
+| resolve, dial | Yes | Yes | Yes | No | No |
+| listen | Yes | No | No | No | No |
+| exec | Yes | Yes | No | No | No |
+| clipboard, shell | Yes | Yes | Yes | Yes | Yes |
 
 **Defaults** expose no host directory or inherited environment variables. Host stdin, DNS, sockets, subprocesses, clipboard and shell calls start disabled. Guest output and diagnostics are forwarded unless disabled.
 
 ## Environment and streams
 
-- `env` lists exact host variable names. Missing variables stay absent. Use process.env, os.environ, %ENV or getenv in the corresponding language.
+- `env` lists exact host variable names. Missing variables stay absent. Use process.env, os.environ, ENV, %ENV or getenv in the corresponding language.
 - `stdin: true` connects host standard input. Set `stdout` or `stderr` to false to discard that stream from the guest. Host errors can still appear on stderr.
 
 ## Files
@@ -48,6 +48,7 @@ Replace the example directory and host with the resources your app actually need
 
 - SpiderMonkey uses go-spidermonkey's Node compatibility layer. Import supported built-ins such as `node:fs`. TypeScript users can install @types/node for editor support.
 - Python and Perl use their private standard libraries and a host mount at `/host`. For example, open `/host/input.txt` in Python or Perl and `/input.txt` in JavaScript or PHP.
+- Ruby copies regular files into guest / by default. With write enabled, the directory is mounted at /data instead. The separate Rack guest has its own bundled files.
 - PHP's read-only mode copies regular files into private memory at startup. Changes stay in memory. Symlinks and special files in the snapshot are unsupported. Write mode uses go-php's writable Root mount.
 
 ## Network
@@ -60,7 +61,7 @@ Replace the example directory and host with the resources your app actually need
 
 `exec` is an array of exact command vectors. For example, `[["/bin/echo","hello"]]` permits only that absolute executable path and argument list. A child runs with host privileges. Its working directory, environment and subsequent actions are outside the runtime file and network checks. Treat any exec grant as highly privileged.
 
-The embedded Perl filesystem keeps its standard library in memory. Perl's native exec hook requires a host-root filesystem, so this configuration rejects exec for Perl. PHP does not expose the corresponding hooks.
+The embedded Perl filesystem keeps its standard library in memory. Perl's native exec hook requires a host-root filesystem, so this configuration rejects exec for Perl. Neither PHP nor Ruby exposes the corresponding hooks.
 
 ## Clipboard and shell
 
@@ -68,7 +69,7 @@ The Go host checks every Clipboard and Shell call, including direct calls to the
 
 - `clipboard: ["read"]` covers reads, format queries and change notifications. `["write"]` covers writes, clearing and flushing. Combine both only when needed.
 - `shell` takes case-sensitive method names from the [API reference](/api#shell), without the Shell prefix. OpenExternal, OpenPath, LaunchApp and TrashItem are separate grants. Each permits **all arguments**, including URL schemes and paths.
-- For a single method, use `mygobind build --allow Clipboard.WriteText -o hello hello.py`. Run `mygobind methods` for the full list. Other MyGo methods require no grant in experimental.2.
+- For a single method, use `mygobind build --allow Clipboard.WriteText -o hello hello.py`. Run `mygobind methods` for the full list. Other MyGo methods require no grant in experimental.3.
 
 ## Trust boundary
 

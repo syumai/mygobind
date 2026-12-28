@@ -50,7 +50,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-==== golang.org/x/crypto v0.57.0 / LICENSE ====
+==== golang.org/x/crypto v0.62.0 / LICENSE ====
 
 Copyright 2009 The Go Authors.
 

@@ -15,7 +15,13 @@ description: Prepare notices and source materials before distributing an executa
 mygobind notices ts > THIRD-PARTY-NOTICES.txt
 ```
 
-Targets are `pl`, `js`, `ts`, `py`, `php` and `cli`. Use `cli` for the builder itself. It includes esbuild. The [notice files](https://github.com/syumai/mygobind/tree/main/notices) collect the pinned modules' license texts and notices. They can include extra notices for other platforms. The command does not collect source archives, object files or your custom dependencies.
+Targets are `pl`, `js`, `ts`, `py`, `php`, `rb` and `cli`. Use `cli` for the builder itself. It includes esbuild. The [notice files](https://github.com/syumai/mygobind/tree/main/notices) collect the pinned modules' license texts and notices. They can include extra notices for other platforms. The command does not collect source archives, object files or your custom dependencies.
+
+## Ruby and bundled frameworks
+
+Run `mygobind notices rb`. The notice generator reads ruby.DistributionFiles(), including the reactor hash. Include the notices from the [pinned go-ruby release](https://github.com/syumai/go-ruby/tree/44ca778071b863b4fe12e0d1c99fbdafc53087b1) with its LICENSE, LICENSE.wasmify, LICENSE.wasm2go, DISTRIBUTION.md and licenses directory. The [Ruby license](https://www.ruby-lang.org/en/about/license.txt) offers a two-clause BSD option. Preserve the copyright, conditions and disclaimer. Check LEGAL and REACTOR.md for separately licensed components and static extensions.
+
+Review Rails and every bundled gem, Laravel and Composer packages, Hono and bundled npm dependencies individually. The builder does not collect their notices. Check the final module list when upgrading the runtime.
 
 ## PHP
 

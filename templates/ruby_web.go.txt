@@ -1,0 +1,29 @@
+package main
+
+import (
+	"context"
+	"crypto/rand"
+	"github.com/syumai/go-ruby"
+	"github.com/syumai/go-ruby/rack"
+	"io/fs"
+	"net/http"
+)
+
+func webHandler(root fs.FS) (http.Handler, func(), error) {
+	cfg := ruby.Config{FS: root, LoadPaths: []string{"/rails_support"}, Env: []string{"RACK_ENV=production", "RAILS_ENV=production", "SECRET_KEY_BASE=" + rand.Text() + rand.Text() + rand.Text(), "GEM_PATH=/rails_gems:/usr/local/lib/ruby/gems/4.1.0"}}
+	for _, pattern := range []string{"vendor/*/lib", "vendor/concurrent-ruby-*/lib/concurrent-ruby"} {
+		paths, err := fs.Glob(root, pattern)
+		if err != nil {
+			return nil, nil, err
+		}
+		for _, path := range paths {
+			cfg.LoadPaths = append(cfg.LoadPaths, "/"+path)
+		}
+	}
+	ctx := context.Background()
+	h, err := rack.New(ctx, cfg, "/rails/config.ru")
+	if err != nil {
+		return nil, nil, err
+	}
+	return h, func() { h.Close(ctx) }, nil
+}

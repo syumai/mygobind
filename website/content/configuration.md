@@ -34,6 +34,7 @@ Run `mygobind build` in that directory. On macOS, the executable is `dist/Hello`
 | `version` | Sets App.Version before launch. Defaults to 0.1.0. |
 | `out` | Project-relative output directory. Defaults to dist. Windows adds .exe. |
 | `mygobind.entry` | Required project-relative script path. The extension selects the runtime. |
+| `mygobind.webRoot` | Optional project subdirectory to bundle for Rails or Laravel. |
 | `mygobind.permissions` | Optional [runtime and native permissions](/permissions). Omit it for the defaults. |
 
 The builder ignores unrelated top-level MyGo fields. It does not execute MyGo frontend build commands, build installers or sign apps. Unknown fields under `mygobind` fail the build.
@@ -54,6 +55,10 @@ export default {
 ```
 
 The loader uses Bun when available, otherwise Node.js with TypeScript stripping support (Node 24 recommended). It accepts a default object, a promise, or a function receiving `{ command: "build" }`. If you import MyGo's defineConfig helper, install mygo-cli in the project. The extension fields are specific to mygobind.
+
+## Bundled web applications
+
+For Ruby and PHP projects, set `mygobind.webRoot` to a dedicated project subdirectory. Review its contents before building. See [Rails and Laravel](/frameworks).
 
 ## Command precedence
 

@@ -20,7 +20,8 @@ func TestDesktop(t *testing.T) {
 	if out, err := exec.Command("go", "build", "-o", cli, ".").CombinedOutput(); err != nil {
 		t.Fatalf("%v: %s", err, out)
 	}
-	for _, lang := range []string{"pl", "js", "ts", "py", "php"} {
+	languages := []string{"pl", "js", "ts", "py", "php", "rb"}
+	for _, lang := range languages {
 		t.Run(lang, func(t *testing.T) {
 			source, err := filepath.Abs("testdata/smoke." + lang)
 			if err != nil {
@@ -98,5 +99,46 @@ setTimeout(() => mygo.appQuit(), 10);`)
 	defer cancel()
 	if out, err := exec.CommandContext(ctx, filepath.Join(dir, "dist", filepath.Base(dir))).CombinedOutput(); err != nil {
 		t.Fatalf("%v: %s", err, out)
+	}
+}
+
+func TestDesktopRubyFiles(t *testing.T) {
+	for _, write := range []bool{false, true} {
+		dir, root := t.TempDir(), t.TempDir()
+		file := filepath.Join(root, "input")
+		put(t, file, "hello")
+		put(t, filepath.Join(dir, "mygo.json"), fmt.Sprintf(`{"name":"RubyFiles","mygobind":{"entry":"app.rb","permissions":{"fs":{"root":%q,"write":%t}}}}`, root, write))
+		prefix := ""
+		want := "hello"
+		if write {
+			prefix = "/data"
+			want = "updated"
+		}
+		put(t, filepath.Join(dir, "app.rb"), fmt.Sprintf(`MyGo = MyGoBind
+path = "%s/input"
+raise "unexpected file" unless File.read(path) == "hello"
+File.write(path, "updated")
+raise "guest write failed" unless File.read(path) == "updated"
+[:clipboard_read_text, :shell_installed_apps].each do |operation|
+  begin
+    MyGo.public_send(operation)
+    raise "permission unexpectedly granted"
+  rescue RuntimeError => error
+    raise unless error.message.include?("permission denied")
+  end
+end
+MyGo.app_quit`, prefix))
+		if err := run([]string{"build", dir}); err != nil {
+			t.Fatal(err)
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+		out, err := exec.CommandContext(ctx, filepath.Join(dir, "dist", "RubyFiles")).CombinedOutput()
+		cancel()
+		if err != nil {
+			t.Fatalf("%v: %s", err, out)
+		}
+		if data, err := os.ReadFile(file); err != nil || string(data) != want {
+			t.Fatalf("host file %q: %v", data, err)
+		}
 	}
 }

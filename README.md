@@ -2,7 +2,7 @@
 
 **Experimental.** APIs and permissions may change. [Documentation](https://mygobind.syumai.dev) · [MIT license](LICENSE)
 
-Build a desktop application from a single Perl, JavaScript, TypeScript, Python or PHP script. The executable embeds one interpreter, a generated binding library and [MyGo](https://github.com/egoist/mygo). The target machine uses its system WebView.
+Build a desktop application from a single Perl, JavaScript, TypeScript, Python, Ruby or PHP script. The executable embeds one interpreter, a generated binding library and [MyGo](https://github.com/egoist/mygo). The target machine uses its system WebView.
 
 ## Quick start
 
@@ -27,21 +27,28 @@ mygo.page_load_html(window, "<h1>Hello from Python</h1>")
 | [JavaScript](examples/hello.js) | [go-spidermonkey](https://github.com/goccy/go-spidermonkey) | [mygobind.js](bindings/mygobind.js) |
 | [TypeScript](examples/hello.ts) | esbuild and SpiderMonkey | [index.d.ts](bindings/index.d.ts) |
 | [Python](examples/hello.py) | [go-python](https://github.com/goccy/go-python) | [mygobind.py](bindings/mygobind.py) |
+| [Ruby](examples/hello.rb) | [go-ruby](https://github.com/syumai/go-ruby) | [mygobind.rb](bindings/mygobind.rb) |
 | [PHP](examples/hello.php) | [go-php](https://github.com/syumai/go-php) | [MyGoBind.php](bindings/MyGoBind.php) |
 
-`mygobind build [--allow Method,Method] [-o output] script.{pl,js,ts,py,php}` works outside the checkout. It runs Go in a temporary module using the embedded go.mod and go.sum. The first build needs access to Go modules. The script is evaluated at app startup. TypeScript is transpiled with esbuild. Run tsc separately for type checking. Other languages are parsed at app startup. Adjacent files and dependencies are not bundled.
+`mygobind build [--allow Method,Method] [-o output] script.{pl,js,ts,py,php,rb}` works outside the checkout. It runs Go in a temporary module using the embedded go.mod and go.sum. The first build needs access to Go modules. The script is evaluated at app startup. TypeScript is transpiled with esbuild. Run tsc separately for type checking. Other languages are parsed at app startup. JavaScript and TypeScript bundle local imports and installed modules. For other files, see the [framework guide](website/content/frameworks.md).
 
 The host owns the app loop and loads the bindings before your script. Use the integer returned by newWindow as the first argument to Window and Page methods. Closing the last window normally quits. Call appQuit explicitly for tools without a window. See [values and events](website/content/events.md) and the [generated reference](website/content/api.md).
 
+## Ruby and desktop web apps
+
+Build `examples/hello.rb` with `mygobind build -o hello-ruby examples/hello.rb`. The builder fetches the pinned go-ruby module. Export runtime notices with `mygobind notices rb`.
+
+Run `scripts/frameworks.sh rails hono laravel` to fetch the sample apps, build standalone executables and test their WebViews. See the [framework guide](website/content/frameworks.md) for prerequisites and test coverage.
+
 ## JavaScript and TypeScript
 
-Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.2).
+Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.3).
 
 ```sh
-npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.2/mygobind-0.1.0-experimental.2.tgz
+npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.3/mygobind-0.1.0-experimental.3.tgz
 ```
 
-The package needs the desktop host at runtime. See [examples for all five languages](https://mygobind.syumai.dev/languages).
+The package needs the desktop host at runtime. See [examples for all six languages](https://mygobind.syumai.dev/languages).
 
 ## Permissions and distribution
 
@@ -76,7 +83,7 @@ go vet ./...
 ./smoke.sh
 ```
 
-The [registry](internal/host/api.go) discovers compatible methods by reflection. The [generator](internal/generate/main.go) emits the four runtime libraries and TypeScript declarations and API reference. Regenerate after updating MyGo or the registry. See [generation](website/content/generation.md) for limits. The smoke test needs a desktop session. It compiles and starts each runtime, loads a hidden page, checks its DOM and quits.
+The [registry](internal/host/api.go) discovers compatible methods by reflection. The [generator](internal/generate/main.go) emits the five runtime libraries and TypeScript declarations and API reference. Regenerate after updating MyGo or the registry. See [generation](website/content/generation.md) for limits. The smoke test needs a desktop session. It compiles and starts each runtime, loads a hidden page, checks its DOM and quits.
 
 ## Documentation
 

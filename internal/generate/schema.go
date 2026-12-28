@@ -44,7 +44,8 @@ func projectSchema(keys []string) string {
     "mygobind": {
       "type": "object", "required": ["entry"], "additionalProperties": false,
       "properties": {
-        "entry": {"type": "string", "pattern": "\\.(js|ts|py|php|pl)$"},
+        "webRoot":{"type":"string","minLength":1},
+        "entry": {"type": "string", "pattern": "\\.(js|ts|py|php|pl|rb)$"},
         "permissions": {
           "type": "object", "additionalProperties": false,
           "properties": {

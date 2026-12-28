@@ -18,8 +18,12 @@ jobs:
           go-version-file: go.mod
       - run: go generate ./... && git diff --exit-code -- bindings website/content/api.md website/public/mygobind.schema.json
       - run: go test ./... && go vet ./...
-      - name: Build and launch five desktop apps with and without permissions
+      - name: Build and launch six desktop apps with and without permissions
         run: ./smoke.sh
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: scripts/frameworks.sh rails hono
   docs:
     runs-on: ubuntu-latest
     steps:
@@ -32,5 +36,7 @@ jobs:
       - run: npm ci
         working-directory: website
       - run: website/node_modules/.bin/tsc -p tsconfig.json
+      - run: npm ci --prefix examples/frameworks/hono
+      - run: website/node_modules/.bin/tsc -p examples/frameworks/hono
       - run: npm run build
         working-directory: website

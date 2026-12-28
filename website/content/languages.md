@@ -1,19 +1,19 @@
 ---
 title: Language examples
-description: Use a short local name for the same desktop APIs in five languages.
+description: Use a short local name for the same desktop APIs in six languages.
 ---
 
 The distribution name is **mygobind**. Each example opens a window and loads HTML. The optional base URL defaults to an empty string. No extra permissions are needed for these examples.
 
 ## JavaScript and TypeScript
 
-Both use the same ES module and [SpiderMonkey runtime](https://github.com/goccy/go-spidermonkey). The CLI resolves `mygobind` internally. Install the [package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.2) for editor completions and TypeScript declarations in your own project.
+Both use the same ES module and [SpiderMonkey runtime](https://github.com/goccy/go-spidermonkey). The CLI resolves `mygobind` internally. Install the [package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.3) for editor completions and TypeScript declarations in your own project.
 
 ```sh
-npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.2/mygobind-0.1.0-experimental.2.tgz
+npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.3/mygobind-0.1.0-experimental.3.tgz
 ```
 
-The module requires the desktop host. Browser APIs such as `document` live inside the WebView. The builder accepts a single file and resolves `mygobind` and supported `node:` built-ins through SpiderMonkey’s Node compatibility layer. See [runtime permissions](/permissions). Both the default import and [named imports](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import) are supported. For example, `import { newWindow, pageLoadHtml } from "mygobind"` lets you call those functions directly.
+The module requires the desktop host. Browser APIs such as `document` live inside the WebView. The builder bundles local imports and installed npm packages from the entry directory. It resolves `mygobind` and supported `node:` built-ins through SpiderMonkey’s Node compatibility layer. See [runtime permissions](/permissions). Both the default import and [named imports](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import) are supported. For example, `import { newWindow, pageLoadHtml } from "mygobind"` lets you call those functions directly.
 
 ### JavaScript
 
@@ -89,3 +89,22 @@ MyGo::pageLoadHtml($win, "<h1>Hello from PHP</h1>");
 ```sh
 mygobind build -o hello-php examples/hello.php
 ```
+
+## Ruby
+
+Ruby scripts run on [go-ruby](https://github.com/syumai/go-ruby). The host preloads MyGoBind. Alias the module, use snake case and pass a block for events.
+
+```ruby
+MyGo = MyGoBind
+window = MyGo.new_window(title: "Ruby", width: 500, height: 320)
+MyGo.page_on_did_finish_load(window) do
+  MyGo.window_set_title(window, "Ready")
+end
+MyGo.page_load_html(window, "<h1>Hello from Ruby</h1>")
+```
+
+```sh
+mygobind build -o hello-ruby examples/hello.rb
+```
+
+Call desktop methods from the entry script or its event blocks. The adapter uses a Fiber to exchange JSON messages with the Go host. See [frameworks](/frameworks) for Rails.

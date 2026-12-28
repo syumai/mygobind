@@ -39,8 +39,8 @@ func (p Permissions) Validate(engine string, methods []string) error {
 	if engine == "perl" && len(p.Exec) > 0 {
 		return fmt.Errorf("Perl exec requires a host-root filesystem and is unavailable with the private standard library")
 	}
-	if engine == "php" && len(p.Resolve)+len(p.Dial)+len(p.Exec) > 0 {
-		return fmt.Errorf("PHP does not support resolve, dial or exec")
+	if (engine == "php" || engine == "ruby") && len(p.Resolve)+len(p.Dial)+len(p.Exec) > 0 {
+		return fmt.Errorf("%s does not support resolve, dial or exec", engine)
 	}
 	if engine != "js" && len(p.Listen) > 0 {
 		return fmt.Errorf("listen requires JavaScript or TypeScript")

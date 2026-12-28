@@ -57,3 +57,6 @@ PHP
    copy github.com/syumai/go-php "${path##*/}"
  done
 } > notices/php.txt
+vm=github.com/syumai/go-ruby/internal/internal/wasm2go
+go run -trimpath "-gcflags=$vm/...=-N -l" "-gcflags=$vm/p13=-l" \
+  scripts/ruby-notices.go "$(go list -m -f '{{.Version}}' github.com/syumai/go-ruby)" > notices/rb.txt

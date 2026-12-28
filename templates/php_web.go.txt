@@ -1,0 +1,15 @@
+package main
+
+import (
+	php "github.com/syumai/go-php"
+	"github.com/syumai/go-php/phphttp"
+	"io/fs"
+	"net/http"
+)
+
+func webHandler(root fs.FS) (http.Handler, func(), error) {
+	if _, err := fs.Stat(root, "public/index.php"); err != nil {
+		return nil, nil, err
+	}
+	return phphttp.Handler(php.Config{FS: root}, "public/index.php"), func() {}, nil
+}

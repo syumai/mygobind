@@ -1,0 +1,27 @@
+package main
+
+import (
+	"archive/zip"
+	"bytes"
+	_ "embed"
+	"github.com/egoist/mygo"
+)
+
+//go:embed web.zip
+var bundle []byte
+
+func mountWeb() (func(), error) {
+	root, err := zip.NewReader(bytes.NewReader(bundle), int64(len(bundle)))
+	if err != nil {
+		return nil, err
+	}
+	handler, close, err := webHandler(root)
+	if err != nil {
+		return nil, err
+	}
+	if err = mygo.Protocol.Handle("app", handler); err != nil {
+		close()
+		return nil, err
+	}
+	return close, nil
+}
