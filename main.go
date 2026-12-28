@@ -1,0 +1,175 @@
+// Command mygobind compiles a desktop script with its embedded interpreter.
+package main
+
+import (
+	"embed"
+	"flag"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+
+	"github.com/evanw/esbuild/pkg/api"
+)
+
+//go:generate go run ./internal/generate
+//go:embed LICENSE notices/*.txt go.mod go.sum internal/host/*.go internal/engines/*/engine.go bindings/*
+var files embed.FS
+
+//go:embed bindings/methods.txt
+var methodList string
+
+type language struct{ engine, lib string }
+
+var langs = map[string]language{".pl": {"perl", "MyGoBind.pm"}, ".py": {"python", "mygobind.py"}, ".ts": {"js", "mygobind.js"}, ".js": {"js", "mygobind.js"}, ".php": {"php", "MyGoBind.php"}}
+
+func main() {
+	if err := run(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "mygobind:", err)
+		os.Exit(1)
+	}
+}
+
+const usage = "Experimental — usage: mygobind build [--allow Method,Method] [-o output] script.{pl,js,ts,py,php}\n       mygobind methods\n       mygobind notices {cli,pl,js,ts,py,php}"
+
+func run(args []string) error {
+	if len(args) == 2 && args[0] == "notices" {
+		name := args[1]
+		if _, ok := langs["."+name]; !ok && name != "cli" {
+			return fmt.Errorf("unknown target %q", name)
+		}
+		if name == "ts" {
+			name = "js"
+		}
+		for _, path := range []string{"LICENSE", "notices/common.txt", "notices/" + name + ".txt"} {
+			data, err := files.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			if _, err = fmt.Fprintln(os.Stdout, string(data)); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if len(args) == 1 && args[0] == "methods" {
+		fmt.Print(methodList)
+		return nil
+	}
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+		fmt.Println(usage)
+		return nil
+	}
+	if len(args) == 0 || args[0] != "build" {
+		return fmt.Errorf("%s", usage)
+	}
+	f := flag.NewFlagSet("build", flag.ContinueOnError)
+	out := f.String("o", "", "output executable")
+	var grants []string
+	f.Func("allow", "comma-separated MyGo methods (repeatable)", func(s string) error {
+		for _, name := range strings.Split(s, ",") {
+			name = strings.TrimSpace(name)
+			if name == "" || strings.ContainsAny(name, "\r\n") || !strings.Contains("\n"+methodList, "\n"+name+"\n") {
+				return fmt.Errorf("unknown permission %q (see mygobind methods)", name)
+			}
+			grants = append(grants, name)
+		}
+		return nil
+	})
+	f.Usage = func() { fmt.Println(usage) }
+	if err := f.Parse(args[1:]); err != nil {
+		if err == flag.ErrHelp {
+			return nil
+		}
+		return err
+	}
+	if f.NArg() != 1 {
+		return fmt.Errorf("%s", usage)
+	}
+	input := f.Arg(0)
+	ext := filepath.Ext(input)
+	l, ok := langs[strings.ToLower(ext)]
+	if !ok {
+		return fmt.Errorf("unsupported extension %q", ext)
+	}
+	source, err := os.ReadFile(input)
+	if err != nil {
+		return err
+	}
+	if strings.EqualFold(ext, ".ts") {
+		result := api.Transform(string(source), api.TransformOptions{Loader: api.LoaderTS, Sourcefile: input, Format: api.FormatIIFE, Target: api.ES2022})
+		if len(result.Errors) > 0 {
+			return fmt.Errorf("%s", strings.Join(api.FormatMessages(result.Errors, api.FormatMessagesOptions{Kind: api.ErrorMessage}), ""))
+		}
+		source = result.Code
+	}
+	if *out == "" {
+		*out = strings.TrimSuffix(filepath.Base(input), ext)
+		if os.Getenv("GOOS") == "windows" || os.Getenv("GOOS") == "" && runtime.GOOS == "windows" {
+			*out += ".exe"
+		}
+	}
+	dest, err := filepath.Abs(*out)
+	if err != nil {
+		return err
+	}
+	if st, err := os.Stat(dest); err == nil {
+		original, err := os.Stat(input)
+		if err != nil {
+			return err
+		}
+		if st.IsDir() || os.SameFile(st, original) {
+			return fmt.Errorf("choose an output file distinct from the source")
+		}
+	}
+	dir, err := os.MkdirTemp("", "mygobind-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	if err = prepare(dir, l, source, grants); err != nil {
+		return err
+	}
+	cmd := exec.Command("go", "build", "-mod=readonly", "-trimpath", "-o", dest, ".")
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GOWORK=off")
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	return cmd.Run()
+}
+func prepare(dir string, l language, source []byte, grants []string) error {
+	for _, file := range []string{"go.mod", "go.sum", "internal/host/api.go", "internal/host/run.go", "internal/engines/" + l.engine + "/engine.go", "bindings/" + l.lib} {
+		data, err := files.ReadFile(file)
+		if err != nil {
+			return err
+		}
+		path := filepath.Join(dir, file)
+		if err = os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+			return err
+		}
+		if err = os.WriteFile(path, data, 0600); err != nil {
+			return err
+		}
+	}
+	if err := os.WriteFile(filepath.Join(dir, "script"), source, 0600); err != nil {
+		return err
+	}
+	main := fmt.Sprintf(`package main
+import (
+ _ "embed"
+ "log"
+ "github.com/syumai/mygobind/internal/host"
+ engine "github.com/syumai/mygobind/internal/engines/%s"
+)
+//go:embed bindings/%s
+var library string
+//go:embed script
+var source string
+func main(){
+ if err:=host.Run(engine.Open,library,source,%#v);err!=nil{log.Fatal(err)}
+}
+`, l.engine, l.lib, grants)
+	return os.WriteFile(filepath.Join(dir, "main.go"), []byte(main), 0600)
+}

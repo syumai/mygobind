@@ -1,0 +1,65 @@
+# mygobind
+
+**Experimental.** APIs and permissions may change. [Documentation](https://mygobind.syumai.dev) · [MIT license](LICENSE)
+
+Build a desktop application from a single Perl, JavaScript, TypeScript, Python or PHP script. The executable embeds one interpreter, a generated binding library and [MyGo](https://github.com/egoist/mygo). The target machine uses its system WebView.
+
+## Quick start
+
+With Go 1.27.5 or later, from this directory:
+
+```sh
+go build -o bin/mygobind .
+bin/mygobind build --allow NewWindow,Page.LoadHTML -o bin/hello examples/hello.py
+./bin/hello
+```
+
+```python
+import mygobind
+
+window = mygobind.new_window({"Title": "Python", "Width": 500, "Height": 320})
+mygobind.page_load_html(window, "<h1>Hello from Python</h1>", "")
+```
+
+| Example | Runtime | Generated library |
+| --- | --- | --- |
+| [Perl](examples/hello.pl) | [go-perl](https://github.com/goccy/go-perl) | [MyGoBind.pm](bindings/MyGoBind.pm) |
+| [JavaScript](examples/hello.js) | [go-spidermonkey](https://github.com/goccy/go-spidermonkey) | [mygobind.js](bindings/mygobind.js) |
+| [TypeScript](examples/hello.ts) | esbuild and SpiderMonkey | [mygobind.d.ts](bindings/mygobind.d.ts) |
+| [Python](examples/hello.py) | [go-python](https://github.com/goccy/go-python) | [mygobind.py](bindings/mygobind.py) |
+| [PHP](examples/hello.php) | [go-php](https://github.com/syumai/go-php) | [MyGoBind.php](bindings/MyGoBind.php) |
+
+`mygobind build [--allow Method,Method] [-o output] script.{pl,js,ts,py,php}` works outside the checkout. It runs Go in a temporary module using the embedded go.mod and go.sum. The first build needs access to Go modules. The script is evaluated at app startup. TypeScript is transpiled with esbuild. Run tsc separately for type checking. Other languages are parsed at app startup. Adjacent files and dependencies are not bundled.
+
+The host owns the app loop and loads the bindings before your script. Use the integer returned by newWindow as the first argument to Window and Page methods. Closing the last window normally quits. Call appQuit explicitly for tools without a window. See [values and events](website/content/events.md) and the [generated reference](website/content/api.md).
+
+## Permissions and distribution
+
+Only `App.Quit` and `Off` are enabled by default. Use `mygobind methods` to list exact permission names and repeat `--allow` to grant access. The host checks every bridge call. A grant covers every argument, including URLs in window options. WebView networking remains outside this policy. See [permissions](website/content/permissions.md).
+
+**Before shipping a binary**, read the [runtime license checklist](website/content/distribution.md). PHP includes LGPL 2.1 libraries that can require relinking materials. SpiderMonkey carries MPL 2.0 source obligations. Perl and Python have separate interpreter and standard library terms. Export notices with `mygobind notices py > THIRD-PARTY-NOTICES.txt`, substituting the target extension or `cli`. Refresh them with `./scripts/notices.sh` after dependency changes.
+
+Use trusted scripts only. The bridge provides access to native desktop functions including the clipboard and shell. Before redistributing a binary, review the licenses of its embedded dependencies. Desktop tests have been run on macOS arm64.
+
+## Development
+
+```sh
+go generate ./...
+go test ./...
+go vet ./...
+./smoke.sh
+```
+
+The [registry](internal/host/api.go) discovers compatible methods by reflection. The [generator](internal/generate/main.go) emits the four runtime libraries and TypeScript declarations and API reference. Regenerate after updating MyGo or the registry. See [generation](website/content/generation.md) for limits. The smoke test needs a desktop session. It compiles and starts each runtime, loads a hidden page, checks its DOM and quits.
+
+## Documentation
+
+The Blume site uses the Cloudflare CLI and a custom domain configured in [cloudflare.config.ts](website/cloudflare.config.ts).
+
+```sh
+cd website
+npm ci
+npm run dev
+```
+
+Run `npm run deploy:check` to validate links, build the static site and run `cf deploy dist --dry-run`. Run `npm run deploy` to publish to mygobind.syumai.dev.

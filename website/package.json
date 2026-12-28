@@ -1,0 +1,16 @@
+{
+  "name": "mygobind-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "blume dev",
+    "build": "blume validate && blume build",
+    "deploy:check": "npm run build && cf deploy dist --dry-run",
+    "deploy": "npm run build && cf deploy dist"
+  },
+  "devDependencies": {
+    "blume": "2.3.2",
+    "cf": "1.4.0",
+    "typescript": "7.1.2"
+  }
+}

@@ -1,0 +1,7 @@
+/bin/
+website/node_modules/
+website/.blume/
+website/dist/
+website/.cloudflare/
+website/.wrangler/
+.DS_Store
