@@ -34,7 +34,8 @@ Run `mygobind run` in that directory to launch the app. Use `mygobind build` to 
 | `version` | Sets App.Version before launch. Defaults to 0.1.0. |
 | `out` | Project-relative output directory. Defaults to dist. Windows adds .exe. |
 | `mygobind.entry` | Required project-relative script path. The extension selects the runtime. |
-| `mygobind.webEntry` | Optional project-relative JS or TS worker module for a JS or TS desktop entry. |
+| `mygobind.webEntry` | Optional project-relative JS, JSX, TS or TSX worker module for a JS or TS desktop entry. |
+| `mygobind.clientEntry` | Optional project-relative JS, JSX, TS or TSX WebView module for a JS or TS desktop entry. Supports CSS imports with or without a worker. |
 | `mygobind.webRoot` | Optional project subdirectory to bundle for Rails or Laravel. |
 | `mygobind.permissions` | Optional [runtime and native permissions](/permissions). Omit it for the defaults. |
 

@@ -30,7 +30,7 @@ mygobind example build hono
 ./bin/hono
 ```
 
-`mygobind example test hono` checks eight requests with Hono CLI and launches a hidden WebView. The desktop test follows links, submits forms, checks the search results and confirms deletion. It also checks that the stylesheet and client script loaded.
+`mygobind example test hono` checks eight requests with Hono CLI and launches a hidden WebView. The desktop test follows links, submits forms, checks the search results and confirms deletion. It also checks that the stylesheet loaded and that typing in the editor updates the Hono Signals character count and preview.
 
 ### Bring your own Hono app
 
@@ -68,6 +68,63 @@ export default app;
 Launch the project with `mygobind run` from its directory. Use `mygobind build` to save `dist/Notebook`. The builder bundles the desktop entry and the worker module separately. The embedded SpiderMonkey worker handles requests for `app://localhost/` through MyGo's protocol handler. One worker processes requests serially and keeps module state across page loads. No Cloudflare account or deployment is required.
 
 Use relative links and same-origin fetch paths. The worker sees an HTTP-style request URL internally. Serve CSS, images and browser scripts from routes. The bundler includes imported JavaScript dependencies and expects one ES module as output. The worker has Web APIs and no Node built-ins or desktop bridge. It inherits output settings only. See [runtime permissions](/permissions).
+
+## Add a WebView client with Hono Signals
+
+Keep the desktop code, routes and browser UI in one project. Use `npm install hono@5.0.6` for the version tested here. The Hono Signals API is experimental. Add `clientEntry` to the configuration above.
+
+```json
+{
+  "mygobind": {
+    "entry": "main.ts",
+    "webEntry": "app.ts",
+    "clientEntry": "client.tsx"
+  }
+}
+```
+
+In `app.ts`, replace the home route with HTML that loads the bundled assets.
+
+```ts
+app.get("/", c => c.html(`<!doctype html>
+  <link rel="stylesheet" href="/client.css">
+  <script defer src="/client.js"></script>
+  <div id="app"></div>
+  <a href="/notes">Read notes</a>`));
+```
+
+**client.tsx**
+
+```tsx
+/** @jsxImportSource hono/jsx */
+import { render } from "hono/jsx/dom";
+import { signal, computed } from "hono/jsx/signal";
+import "./style.css";
+
+function Counter() {
+  const count = signal(0);
+  const label = computed(() => `Count: ${count.value}`);
+  return <button onClick={() => count.value++}>{label}</button>;
+}
+
+render(<Counter />, document.getElementById("app")!);
+```
+
+**style.css**
+
+```css
+button { margin: 1rem; padding: .6rem 1rem; font: inherit; }
+```
+
+Run `mygobind run` and click the counter. Its state lives in the current page. Use relative `fetch` requests to keep data in the worker across navigations. See the [Fieldnotes editor](https://github.com/syumai/mygobind/tree/main/examples/hono/client/index.tsx) for form submission and a live preview. The worker and browser can import the same pure modules. Each runs its own copy.
+
+Both `run` and `build` bundle installed packages, local modules and imported CSS into the executable. Rerun the command after editing. The app protocol serves GET and HEAD requests for `/client.js` and, when CSS is bundled, `/client.css` before the worker. Other requests go to your worker. The Hono CLI alone only runs the worker. Use a project directory with mygobind to test the entire app.
+
+For editor support, set `"jsx": "react-jsx"` and `"jsxImportSource": "hono/jsx"` in the TypeScript compiler options. The transform uses Hono. You can replace the TSX file with plain JS or TS and use the DOM directly. Keep MyGo calls in the desktop entry. See [permissions](/permissions).
+
+### Client-only apps
+
+Omit `webEntry` and keep `entry` and `clientEntry`. Open `app://localhost/` from `main.ts` as above. The CLI supplies an HTML page with a `<div id="app"></div>`, a stylesheet link and a deferred script. The same counter works without an HTTP server or worker. Add a worker when you need custom HTML, routes or an API.
 
 ## Rails and Laravel
 

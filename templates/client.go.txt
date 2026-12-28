@@ -1,0 +1,42 @@
+package main
+
+import (
+	_ "embed"
+	"io"
+	"net/http"
+)
+
+//go:embed client.js
+var clientJS string
+
+//go:embed client.css
+var clientCSS string
+
+func withClient(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
+			var mime, body string
+			switch {
+			case r.URL.Path == "/client.js":
+				mime, body = "text/javascript", clientJS
+			case r.URL.Path == "/client.css" && (clientCSS != "" || next == nil):
+				mime, body = "text/css", clientCSS
+			case r.URL.Path == "/" && next == nil:
+				mime, body = "text/html", `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/client.css"><script defer src="/client.js"></script></head><body><div id="app"></div></body></html>`
+			}
+			if mime != "" {
+				w.Header().Set("Content-Type", mime+"; charset=utf-8")
+				w.Header().Set("Cache-Control", "no-store")
+				if r.Method == http.MethodGet {
+					io.WriteString(w, body)
+				}
+				return
+			}
+		}
+		if next != nil {
+			next.ServeHTTP(w, r)
+			return
+		}
+		http.NotFound(w, r)
+	})
+}

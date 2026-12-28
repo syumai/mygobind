@@ -1,6 +1,6 @@
 import { Hono, type Context } from "hono";
 import { html } from "hono/html";
-import { client, styles } from "./assets";
+import { bodyLimit } from "../limits";
 
 type Note = { id: number; title: string; body: string };
 const notes = new Map<number, Note>();
@@ -19,15 +19,13 @@ app.use("*", async (c, next) => {
   await next();
   c.header("Cache-Control", "no-store");
 });
-app.get("/style.css", c => c.body(styles, 200, { "Content-Type": "text/css" }));
-app.get("/client.js", c => c.body(client, 200, { "Content-Type": "text/javascript" }));
 
 function page(title: string, content: ReturnType<typeof html>) {
   return html`<!doctype html>
     <html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${title} · Fieldnotes</title>
-    <link rel="stylesheet" href="/style.css"><script defer src="/client.js"></script></head>
+    <link rel="stylesheet" href="/client.css"><script defer src="/client.js"></script></head>
     <body><header><a class="brand" href="/">Fieldnotes</a>
     <a href="/new" class="primary">+ New note</a></header>
     <main>${content}</main><footer>Session notebook · Notes reset when you quit.</footer></body></html>`;
@@ -53,8 +51,9 @@ function editor(note?: Note) {
   return page(title, html`<a href="/">← Notebook</a><h1>${title}</h1>
     <form id="editor" data-api="/api/notes${note ? "/" + note.id : ""}" method="post">
       <label>Title<input name="title" required maxlength="100" value="${note?.title ?? ""}"></label>
-      <label>Notes<textarea name="body" rows="8" maxlength="4000">${note?.body ?? ""}</textarea></label>
-      <button class="primary">Save note</button>
+      <label>Notes<textarea name="body" rows="8" maxlength="${bodyLimit}">${note?.body ?? ""}</textarea></label>
+      <div id="tools"></div>
+      <button class="primary" type="submit">Save note</button>
       <a href="${note ? "/notes/" + note.id : "/"}">Cancel</a>
       <p role="alert"></p>
     </form>`);
@@ -82,7 +81,7 @@ async function save(c: Context, id?: number) {
   if (id !== undefined && !notes.has(id)) return c.json({ error: "Note not found" }, 404);
   const data = await c.req.json<{title?: unknown; body?: unknown}>().catch(() => null);
   const title = typeof data?.title === "string" ? data.title.trim() : "";
-  if (!title || title.length > 100 || typeof data?.body !== "string" || data.body.length > 4000) {
+  if (!title || title.length > 100 || typeof data?.body !== "string" || data.body.length > bodyLimit) {
     return c.json({ error: "Enter a title of 1–100 characters and up to 4,000 characters of notes." }, 400);
   }
   const note = id === undefined ? add(title, data.body) : { id, title, body: data.body };

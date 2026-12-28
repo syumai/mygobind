@@ -1,28 +1,3 @@
-// These routes exercise real WebView subresource requests.
-export const client = `
-document.addEventListener("submit", async event => {
-  const form = event.target;
-  if (!form.dataset.api) return;
-  event.preventDefault();
-  const button = form.querySelector("button");
-  button.disabled = true;
-  try {
-    const response = await fetch(form.dataset.api, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(Object.fromEntries(new FormData(form)))
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error);
-    location.replace(result.path);
-  } catch (error) {
-    form.querySelector("[role=alert]").textContent = error.message;
-    button.disabled = false;
-  }
-});
-document.body.dataset.ready = "true";
-`;
-
-export const styles = `
 *{box-sizing:border-box}
 body{--ink:#233e36;--paper:#f8f6ef;--rule:#d9dbcc;margin:0 auto;padding:0 6%;max-width:900px;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui}
 header,form[role=search]{display:flex;align-items:center;gap:12px}
@@ -55,4 +30,6 @@ article p{white-space:pre-wrap;overflow-wrap:anywhere;font:21px/1.65 Georgia;mar
 @media print{header,footer,main>a,form{display:none}}
 [role=alert]{color:#963820}
 footer{border-top:1px solid var(--rule);padding:18px 0;color:#657068}
-`;
+#draft{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-12px 0 24px;color:#55655e;font-size:14px}
+#draft button{padding:4px 12px;color:var(--ink)}
+#preview{overflow-wrap:anywhere;white-space:pre-wrap;font:20px/1.55 Georgia;border-left:3px solid #a84c2a;padding:0 18px;margin-bottom:24px}

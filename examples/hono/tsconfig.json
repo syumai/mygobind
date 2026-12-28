@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.json",
-  "compilerOptions": { "target": "ES2022" },
-  "include": ["web/*.ts", "main.ts", "smoke.ts"]
+  "compilerOptions": { "target": "ES2022", "jsx": "react-jsx", "jsxImportSource": "hono/jsx" },
+  "include": ["web/*.ts", "client/*.tsx", "client/*.d.ts", "main.ts", "smoke.ts"]
 }

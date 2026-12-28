@@ -10,7 +10,7 @@ Start with **Hello** to open your first window, or pick a framework to try a com
 Install the CLI with Go 1.27.5 or newer and put the Go bin directory on your PATH.
 
 ```sh
-go install github.com/syumai/mygobind@v0.1.0-experimental.7
+go install github.com/syumai/mygobind@v0.1.0-experimental.8
 mygobind example list
 mygobind example run hello-py
 ```
@@ -72,7 +72,7 @@ go run . example build hono
 ./bin/hono
 ```
 
-Select **+ New note**, save a note and search for a word from its body. Open the result to print or edit it. [Fieldnotes source and build options](https://github.com/syumai/mygobind/tree/main/examples/hono)
+Select **+ New note**, click **Show preview** and type to see the Hono Signals preview and character count update. Save a note and search for a word from its body. Open the result to print or edit it. [Fieldnotes source and build options](https://github.com/syumai/mygobind/tree/main/examples/hono)
 
 ### Stockroom · Rails
 

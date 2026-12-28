@@ -21,13 +21,14 @@ type project struct {
 	Binding json.RawMessage `json:"mygobind"`
 }
 type bindingConfig struct {
+	ClientEntry string             `json:"clientEntry"`
 	WebEntry    string             `json:"webEntry"`
 	WebRoot     string             `json:"webRoot"`
 	Entry       string             `json:"entry"`
 	Permissions policy.Permissions `json:"permissions"`
 }
 type buildSpec struct {
-	webEntry                     string
+	webEntry, clientEntry        string
 	webRoot                      string
 	input, output, name, version string
 	permissions                  policy.Permissions
@@ -166,13 +167,22 @@ func parseProject(root string, data []byte) (buildSpec, error) {
 	if windowsTarget() {
 		exe += ".exe"
 	}
-	var web, worker string
-	if entry := binding.WebEntry; entry != "" {
-		ext := strings.ToLower(filepath.Ext(entry))
-		if lang.engine != "js" || !filepath.IsLocal(entry) || (ext != ".js" && ext != ".ts") || binding.WebRoot != "" {
-			return spec, fmt.Errorf("webEntry requires a project-relative .js or .ts module and a JS or TS desktop entry without webRoot")
+	var web, worker, client string
+	for _, module := range []struct {
+		key, entry string
+		dest       *string
+	}{
+		{"webEntry", binding.WebEntry, &worker},
+		{"clientEntry", binding.ClientEntry, &client},
+	} {
+		if module.entry == "" {
+			continue
 		}
-		worker = filepath.Join(root, entry)
+		ext := strings.ToLower(filepath.Ext(module.entry))
+		if lang.engine != "js" || !filepath.IsLocal(module.entry) || (ext != ".js" && ext != ".ts" && ext != ".jsx" && ext != ".tsx") || binding.WebRoot != "" {
+			return spec, fmt.Errorf("%s requires a project-relative JS, TS, JSX or TSX module and a JS or TS desktop entry without webRoot", module.key)
+		}
+		*module.dest = filepath.Join(root, module.entry)
 	}
 	if binding.WebRoot != "" {
 		if (lang.engine != "ruby" && lang.engine != "php") || !filepath.IsLocal(binding.WebRoot) || filepath.Clean(binding.WebRoot) == "." {
@@ -193,7 +203,7 @@ func parseProject(root string, data []byte) (buildSpec, error) {
 		}
 		web = resolved
 	}
-	return buildSpec{webEntry: worker, webRoot: web, input: filepath.Join(root, binding.Entry), output: filepath.Join(root, cfg.Out, exe), name: cfg.Name, version: cfg.Version, permissions: binding.Permissions}, nil
+	return buildSpec{webEntry: worker, clientEntry: client, webRoot: web, input: filepath.Join(root, binding.Entry), output: filepath.Join(root, cfg.Out, exe), name: cfg.Name, version: cfg.Version, permissions: binding.Permissions}, nil
 }
 
 // As with MyGo, TypeScript configuration is trusted build-time code. Use a

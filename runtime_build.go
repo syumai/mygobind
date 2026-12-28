@@ -14,8 +14,21 @@ import (
 
 func prepareWeb(dir, engine string, spec buildSpec) (string, error) {
 	setup := ""
+	wrap := "nil"
+	if spec.clientEntry != "" {
+		if err := prepareClient(dir, spec.clientEntry); err != nil {
+			return "", err
+		}
+		wrap = "withClient"
+		setup = `if err := mygo.Protocol.Handle("app", withClient(nil)); err != nil { return err }`
+	}
 	if spec.webEntry != "" {
-		result := api.Build(api.BuildOptions{EntryPoints: []string{spec.webEntry}, Bundle: true, Write: false, Format: api.FormatESModule, Target: api.ES2022, Platform: api.PlatformBrowser})
+		options := api.BuildOptions{EntryPoints: []string{spec.webEntry}, Bundle: true, Format: api.FormatESModule, Target: api.ES2022, Platform: api.PlatformBrowser}
+		switch strings.ToLower(filepath.Ext(spec.webEntry)) {
+		case ".jsx", ".tsx":
+			options.JSX = api.JSXAutomatic
+		}
+		result := api.Build(options)
 		if len(result.Errors) > 0 {
 			return "", fmt.Errorf("webEntry: %s", strings.Join(api.FormatMessages(result.Errors, api.FormatMessagesOptions{Kind: api.ErrorMessage}), ""))
 		}
@@ -32,7 +45,7 @@ func prepareWeb(dir, engine string, spec buildSpec) (string, error) {
 		if err = os.WriteFile(filepath.Join(dir, "js_web.go"), data, 0600); err != nil {
 			return "", err
 		}
-		setup = "closeWeb, err := mountWorker(permissions); if err != nil { return err }; defer closeWeb()"
+		setup = "closeWeb, err := mountWorker(permissions, " + wrap + "); if err != nil { return err }; defer closeWeb()"
 	}
 	if spec.webRoot != "" {
 		if err := packWeb(spec.webRoot, filepath.Join(dir, "web.zip")); err != nil {

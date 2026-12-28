@@ -4,12 +4,21 @@ export function checkNotebook(win: number) {
   const steps = [
     ["/", "Notebook", "document.querySelector('a[href=\"/new\"]').click()"],
     ["/new", "New note", `document.querySelector('[name=title]').value='Museum <visit>';
-      document.querySelector('textarea').value='日本語 & sketches';
-      document.querySelector('#editor button').click()`],
+      const field = document.querySelector('textarea');
+      field.value='日本語';
+      field.dispatchEvent(new Event('input'));
+      if (!document.querySelector('#remaining').textContent.includes(String(4000-field.value.length))) return 'signal count mismatch';
+      document.querySelector('#draft button').click();
+      if (document.querySelector('#preview')?.textContent !== field.value) return 'signal preview mismatch';
+      field.value+=' & sketches';
+      field.dispatchEvent(new Event('input'));
+      if (document.querySelector('#preview')?.textContent !== field.value) return 'live preview did not update';
+      document.querySelector('#editor button[type=submit]').click()`],
     ["/notes/4", "Museum <visit>", `if (document.querySelector('article p').textContent !== '日本語 & sketches') return 'body mismatch';
       document.querySelector('a[href$="/edit"]').click()`],
-    ["/notes/4/edit", "Edit note", `document.querySelector('[name=title]').value='Sketchbook';
-      document.querySelector('#editor button').click()`],
+    ["/notes/4/edit", "Edit note", `if (!document.querySelector('#remaining').textContent.includes(String(4000-document.querySelector('textarea').value.length))) return 'edit count mismatch';
+      document.querySelector('[name=title]').value='Sketchbook';
+      document.querySelector('#editor button[type=submit]').click()`],
     ["/notes/4", "Sketchbook", "document.querySelector('.brand').click()"],
     ["/", "Notebook", `document.querySelector('[name=q]').value='sketchbook';
       document.querySelector('button').click()`],

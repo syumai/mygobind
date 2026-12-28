@@ -46,7 +46,7 @@ The default is false. With the default each PHP request starts from the original
 
 ## Hono and other web workers
 
-The optional `webEntry` runs in a separate SpiderMonkey instance with no MyGo bridge. The worker inherits stdout and stderr settings only. Files, host environment, subprocesses and outbound connections stay unavailable even if you grant those permissions to the desktop entry. Browser requests made by a WebView have separate network access.
+The optional `webEntry` runs in a separate SpiderMonkey instance with no MyGo bridge. The worker inherits stdout and stderr settings only. Files, host environment, subprocesses and outbound connections stay unavailable even if you grant those permissions to the desktop entry. The optional `clientEntry` runs in the WebView. It has browser APIs and separate network access. Desktop permissions do not restrict browser requests. The client bundler rejects imports of `mygobind`. Keep secrets and native actions in the desktop entry. Treat client input as untrusted when handling requests or navigation.
 
 ## Environment and streams
 
@@ -80,7 +80,7 @@ The Go host checks every Clipboard and Shell call, including direct calls to the
 
 - `clipboard: ["read"]` covers reads, format queries and change notifications. `["write"]` covers writes, clearing and flushing. Combine both only when needed.
 - `shell` takes case-sensitive method names from the [API reference](/api#shell), without the Shell prefix. OpenExternal, OpenPath, LaunchApp and TrashItem are separate grants. Each permits **all arguments**, including URL schemes and paths.
-- For a single method, use `mygobind run --allow Clipboard.WriteText hello.py` or `mygobind build --allow Clipboard.WriteText -o hello hello.py`. Run `mygobind methods` for the full list. Other MyGo methods require no grant in experimental.7.
+- For a single method, use `mygobind run --allow Clipboard.WriteText hello.py` or `mygobind build --allow Clipboard.WriteText -o hello hello.py`. Run `mygobind methods` for the full list. Other MyGo methods require no grant in experimental.8.
 
 ## Trust boundary
 

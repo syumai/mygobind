@@ -9,7 +9,7 @@ Build a desktop application from a single Perl, JavaScript, TypeScript, Python, 
 Install the CLI with Go 1.27.5 or newer. Add the Go bin directory to your PATH.
 
 ```sh
-go install github.com/syumai/mygobind@v0.1.0-experimental.7
+go install github.com/syumai/mygobind@v0.1.0-experimental.8
 ```
 
 Run your own app from a directory containing `mygo.json` or `mygo.config.ts`. You can also specify a project directory, a config file or a standalone script.
@@ -66,7 +66,19 @@ The host owns the app loop and loads the bindings before your script. Use the in
 
 Build `examples/hello/hello.rb` with `mygobind build -o hello-ruby examples/hello/hello.rb`. The builder fetches the pinned go-ruby module. Export runtime notices with `mygobind notices rb`.
 
-The [Fieldnotes example](examples/hono) serves a multi-page Hono notebook at `app://localhost/`. Set `mygobind.webEntry` to a JS or TS module exporting your Hono app.
+The [Fieldnotes example](examples/hono) serves a multi-page Hono notebook at `app://localhost/`. Set `mygobind.webEntry` to the module exporting your Hono app. Add `mygobind.clientEntry` to bundle a WebView UI with the same `run` or `build` command.
+
+```json
+{
+  "mygobind": {
+    "entry": "main.ts",
+    "webEntry": "web/app.ts",
+    "clientEntry": "client/index.tsx"
+  }
+}
+```
+
+The [Hono Signals example](examples/hono/client/index.tsx) imports CSS, shares a limit with the worker and updates a preview as you type. Load `/client.js` with a deferred script and link `/client.css` from the worker HTML. Omit `webEntry` for a [client-only UI](website/content/frameworks.md) with an automatic `#app` container.
 
 [Stockroom](examples/rails) uses Rails and Active Record for inventory management. [Wayfinder](examples/laravel) uses Laravel and Eloquent for walking itineraries. Both use SQLite. All three apps update the native title, open the print panel and confirm deletion with a native dialog. Data resets on quit.
 
@@ -74,10 +86,10 @@ Run `go run . example test` to fetch the sample apps, build standalone executabl
 
 ## JavaScript and TypeScript
 
-Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.7).
+Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.8).
 
 ```sh
-npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.7/mygobind-0.1.0-experimental.7.tgz
+npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.8/mygobind-0.1.0-experimental.8.tgz
 ```
 
 The package needs the desktop host at runtime. See [examples for all six languages](https://mygobind.syumai.dev/languages).

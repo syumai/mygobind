@@ -18,7 +18,7 @@ import (
 
 // Keep generated files, installed packages and local app data out of the CLI.
 //
-//go:embed examples/hello/hello.* examples/hello/mygo.json examples/hono/*.ts examples/hono/package*.json examples/hono/mygo.json examples/hono/requests.jsonl examples/hono/web/*.ts
+//go:embed examples/hello/hello.* examples/hello/mygo.json examples/hono/*.ts examples/hono/package*.json examples/hono/mygo.json examples/hono/requests.jsonl examples/hono/web/*.ts examples/hono/client/*.tsx examples/hono/client/*.css
 //go:embed examples/rails/main.rb examples/rails/mygo.json examples/rails/web examples/laravel/main.php examples/laravel/mygo.json examples/laravel/web examples/shared
 var sampleFiles embed.FS
 

@@ -26,7 +26,8 @@
     "mygobind": {
       "type": "object", "required": ["entry"], "additionalProperties": false,
       "properties": {
-        "webEntry":{"type":"string","pattern":"\\.(js|ts)$"},
+        "webEntry":{"type":"string","pattern":"\\.(jsx?|tsx?)$"},
+        "clientEntry":{"type":"string","pattern":"\\.(jsx?|tsx?)$"},
         "webRoot":{"type":"string","minLength":1},
         "entry": {"type": "string", "pattern": "\\.(js|ts|py|php|pl|rb)$"},
         "permissions": {

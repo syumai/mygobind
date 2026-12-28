@@ -2,6 +2,7 @@ package main
 
 import (
 	_ "embed"
+	"net/http"
 
 	"github.com/egoist/mygo"
 	rt "github.com/goccy/go-spidermonkey"
@@ -12,7 +13,7 @@ import (
 //go:embed worker.js
 var workerSource string
 
-func mountWorker(p policy.Permissions) (func() error, error) {
+func mountWorker(p policy.Permissions, wrap func(http.Handler) http.Handler) (func() error, error) {
 	// One long-lived instance keeps module state across navigations. The worker
 	// has no desktop bridge or host filesystem, even if the entry has them.
 	pool, err := cfworkers.NewPool(cfworkers.PoolConfig{
@@ -22,7 +23,11 @@ func mountWorker(p policy.Permissions) (func() error, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err = mygo.Protocol.Handle("app", pool); err != nil {
+	var handler http.Handler = pool
+	if wrap != nil {
+		handler = wrap(handler)
+	}
+	if err = mygo.Protocol.Handle("app", handler); err != nil {
 		pool.Close()
 		return nil, err
 	}

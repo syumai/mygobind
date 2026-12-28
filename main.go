@@ -173,7 +173,7 @@ func build(ctx context.Context, spec buildSpec) error {
 		return err
 	}
 	if st, err := os.Stat(dest); err == nil {
-		for _, sourcePath := range []string{input, spec.webEntry} {
+		for _, sourcePath := range []string{input, spec.webEntry, spec.clientEntry} {
 			if sourcePath == "" {
 				continue
 			}

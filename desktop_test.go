@@ -206,3 +206,21 @@ mygo.app_quit()`)
 		}
 	}
 }
+
+func TestDesktopClientOnly(t *testing.T) {
+	root := t.TempDir()
+	put(t, filepath.Join(root, "mygo.json"), `{"mygobind":{"entry":"main.js","clientEntry":"ui.js"}}`)
+	put(t, filepath.Join(root, "ui.js"), `document.querySelector("#app").textContent = "Client ready";`)
+	put(t, filepath.Join(root, "main.js"), `import mygo from "mygobind";
+const win = mygo.newWindow({hidden:true});
+mygo.pageOnDidFinishLoad(win, () => {
+  if (mygo.pageEval(win, "document.querySelector('#app')?.textContent") !== "Client ready") throw Error("Missing UI");
+  mygo.appQuit();
+});
+mygo.pageLoadUrl(win, "app://localhost/");`)
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
+	defer cancel()
+	if out, err := exec.CommandContext(ctx, "go", "run", ".", "run", root).CombinedOutput(); err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+}
