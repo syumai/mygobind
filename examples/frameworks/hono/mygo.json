@@ -1,1 +1,1 @@
-{"name":"Hono","mygobind":{"entry":"main.ts"}}
+{"name":"Hono","mygobind":{"entry":"main.ts","webEntry":"app.ts"}}

@@ -8,10 +8,32 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/evanw/esbuild/pkg/api"
 )
 
 func prepareWeb(dir, engine string, spec buildSpec) (string, error) {
 	setup := ""
+	if spec.webEntry != "" {
+		result := api.Build(api.BuildOptions{EntryPoints: []string{spec.webEntry}, Bundle: true, Write: false, Format: api.FormatESModule, Target: api.ES2022, Platform: api.PlatformBrowser})
+		if len(result.Errors) > 0 {
+			return "", fmt.Errorf("webEntry: %s", strings.Join(api.FormatMessages(result.Errors, api.FormatMessagesOptions{Kind: api.ErrorMessage}), ""))
+		}
+		if len(result.OutputFiles) != 1 {
+			return "", fmt.Errorf("webEntry must produce a single JavaScript module")
+		}
+		if err := os.WriteFile(filepath.Join(dir, "worker.js"), result.OutputFiles[0].Contents, 0600); err != nil {
+			return "", err
+		}
+		data, err := files.ReadFile("templates/js_web.go.txt")
+		if err != nil {
+			return "", err
+		}
+		if err = os.WriteFile(filepath.Join(dir, "js_web.go"), data, 0600); err != nil {
+			return "", err
+		}
+		setup = "closeWeb, err := mountWorker(permissions); if err != nil { log.Fatal(err) }; defer closeWeb()"
+	}
 	if spec.webRoot != "" {
 		if err := packWeb(spec.webRoot, filepath.Join(dir, "web.zip")); err != nil {
 			return "", err

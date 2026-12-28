@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import { codeToHtml } from "shiki";
 
 const repo = "https://github.com/syumai/mygobind";
-const install = "go install github.com/syumai/mygobind@v0.1.0-experimental.3";
+const install = "go install github.com/syumai/mygobind@v0.1.0-experimental.4";
 const samples = await Promise.all([
   ["TypeScript", "ts"], ["JavaScript", "js"], ["Python", "py"], ["PHP", "php"], ["Perl", "pl"], ["Ruby", "rb"]
 ].map(async ([name, ext]) => {
@@ -38,7 +38,7 @@ const samples = await Promise.all([
   <main>
     <section class="hero">
       <div>
-        <a class="version" href={repo + "/releases/tag/v0.1.0-experimental.3"}><i></i> Experimental <span>v0.1.0</span></a>
+        <a class="version" href={repo + "/releases/tag/v0.1.0-experimental.4"}><i></i> Experimental <span>v0.1.0</span></a>
         <h1>Your script,<br/><em>on the desktop.</em></h1>
         <p>Turn a single script into a desktop app with MyGo. Ship one executable with the interpreter built in.</p>
         <div class="links"><a class="primary" href="/getting-started">Get started <span aria-hidden="true">→</span></a><a href="/api">API reference</a></div>

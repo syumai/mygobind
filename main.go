@@ -122,12 +122,17 @@ func run(args []string) error {
 		return err
 	}
 	if st, err := os.Stat(dest); err == nil {
-		original, err := os.Stat(input)
-		if err != nil {
-			return err
-		}
-		if st.IsDir() || os.SameFile(st, original) {
-			return fmt.Errorf("choose an output file distinct from the source")
+		for _, sourcePath := range []string{input, spec.webEntry} {
+			if sourcePath == "" {
+				continue
+			}
+			original, err := os.Stat(sourcePath)
+			if err != nil {
+				return err
+			}
+			if st.IsDir() || os.SameFile(st, original) {
+				return fmt.Errorf("choose an output file distinct from the source")
+			}
 		}
 	}
 	dir, err := os.MkdirTemp("", "mygobind-")

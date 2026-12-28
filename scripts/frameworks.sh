@@ -16,7 +16,7 @@ for app do
   dir=$work/$app
   case "$app" in
     hono)
-      (cd "$sample" && npm ci && npx hono routes app.ts && npx hono request /hello/Hono app.ts)
+      (cd "$sample" && npm ci && npx hono routes app.ts && npx hono batch requests.jsonl app.ts --compact)
       dir=$sample ;;
     rails|laravel)
       mkdir -p "$dir/web"

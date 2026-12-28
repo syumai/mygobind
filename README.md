@@ -38,14 +38,16 @@ The host owns the app loop and loads the bindings before your script. Use the in
 
 Build `examples/hello.rb` with `mygobind build -o hello-ruby examples/hello.rb`. The builder fetches the pinned go-ruby module. Export runtime notices with `mygobind notices rb`.
 
+The [Fieldnotes example](examples/frameworks/hono) serves a multi-page Hono notebook at `app://localhost/`. Set `mygobind.webEntry` to a JS or TS module exporting your Hono app.
+
 Run `scripts/frameworks.sh rails hono laravel` to fetch the sample apps, build standalone executables and test their WebViews. See the [framework guide](website/content/frameworks.md) for prerequisites and test coverage.
 
 ## JavaScript and TypeScript
 
-Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.3).
+Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.4).
 
 ```sh
-npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.3/mygobind-0.1.0-experimental.3.tgz
+npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.4/mygobind-0.1.0-experimental.4.tgz
 ```
 
 The package needs the desktop host at runtime. See [examples for all six languages](https://mygobind.syumai.dev/languages).

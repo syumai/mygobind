@@ -37,6 +37,10 @@ Replace the example directory and host with the resources your app actually need
 
 **Defaults** expose no host directory or inherited environment variables. Host stdin, DNS, sockets, subprocesses, clipboard and shell calls start disabled. Guest output and diagnostics are forwarded unless disabled.
 
+## Hono and other web workers
+
+The optional `webEntry` runs in a separate SpiderMonkey instance with no MyGo bridge. The worker inherits stdout and stderr settings only. Files, host environment, subprocesses and outbound connections stay unavailable even if you grant those permissions to the desktop entry. Browser requests made by a WebView have separate network access.
+
 ## Environment and streams
 
 - `env` lists exact host variable names. Missing variables stay absent. Use process.env, os.environ, ENV, %ENV or getenv in the corresponding language.
@@ -69,7 +73,7 @@ The Go host checks every Clipboard and Shell call, including direct calls to the
 
 - `clipboard: ["read"]` covers reads, format queries and change notifications. `["write"]` covers writes, clearing and flushing. Combine both only when needed.
 - `shell` takes case-sensitive method names from the [API reference](/api#shell), without the Shell prefix. OpenExternal, OpenPath, LaunchApp and TrashItem are separate grants. Each permits **all arguments**, including URL schemes and paths.
-- For a single method, use `mygobind build --allow Clipboard.WriteText -o hello hello.py`. Run `mygobind methods` for the full list. Other MyGo methods require no grant in experimental.3.
+- For a single method, use `mygobind build --allow Clipboard.WriteText -o hello hello.py`. Run `mygobind methods` for the full list. Other MyGo methods require no grant in experimental.4.
 
 ## Trust boundary
 

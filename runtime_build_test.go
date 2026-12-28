@@ -40,6 +40,10 @@ func TestPackWeb(t *testing.T) {
 }
 func TestWebConfig(t *testing.T) {
 	for _, data := range []string{
+		`{"entry":"main.ts","webEntry":"../app.ts"}`,
+		`{"entry":"main.ts","webEntry":"app.py"}`,
+		`{"entry":"main.py","webEntry":"app.js"}`,
+		`{"entry":"main.js","webEntry":"app.js","webRoot":"web"}`,
 		`{"entry":"main.rb","webRoot":"../app"}`,
 		`{"entry":"main.php","webRoot":"."}`,
 		`{"entry":"main.ts","webRoot":"app"}`,
@@ -48,5 +52,16 @@ func TestWebConfig(t *testing.T) {
 		if _, err := parseProject(t.TempDir(), []byte(`{"mygobind":`+data+`}`)); err == nil {
 			t.Fatal(data)
 		}
+	}
+}
+
+func TestWorkerOutputCollision(t *testing.T) {
+	root := t.TempDir()
+	put(t, filepath.Join(root, "mygo.json"), `{"mygobind":{"entry":"main.js","webEntry":"worker.js"}}`)
+	put(t, filepath.Join(root, "main.js"), "")
+	worker := filepath.Join(root, "worker.js")
+	put(t, worker, "export default {}")
+	if err := run([]string{"build", "-o", worker, root}); err == nil {
+		t.Fatal("worker was overwritten")
 	}
 }

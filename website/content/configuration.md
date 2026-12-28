@@ -34,6 +34,7 @@ Run `mygobind build` in that directory. On macOS, the executable is `dist/Hello`
 | `version` | Sets App.Version before launch. Defaults to 0.1.0. |
 | `out` | Project-relative output directory. Defaults to dist. Windows adds .exe. |
 | `mygobind.entry` | Required project-relative script path. The extension selects the runtime. |
+| `mygobind.webEntry` | Optional project-relative JS or TS worker module for a JS or TS desktop entry. |
 | `mygobind.webRoot` | Optional project subdirectory to bundle for Rails or Laravel. |
 | `mygobind.permissions` | Optional [runtime and native permissions](/permissions). Omit it for the defaults. |
 
@@ -58,7 +59,7 @@ The loader uses Bun when available, otherwise Node.js with TypeScript stripping 
 
 ## Bundled web applications
 
-For Ruby and PHP projects, set `mygobind.webRoot` to a dedicated project subdirectory. Review its contents before building. See [Rails and Laravel](/frameworks).
+For JavaScript and TypeScript, use `mygobind.webEntry` to serve a [Hono application](/frameworks) inside the executable. For Ruby and PHP projects, set `mygobind.webRoot` to a dedicated project subdirectory. Review its contents before building. See [Rails and Laravel](/frameworks).
 
 ## Command precedence
 

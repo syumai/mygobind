@@ -7,16 +7,53 @@ These [desktop examples](https://github.com/syumai/mygobind/tree/main/examples/f
 
 ## Hono on SpiderMonkey
 
-From the repository root, run the following commands with Node 24, npm and Go installed.
+**Fieldnotes** is a small notebook built with Hono. It renders a list, detail pages, a creation form and an editor. You can search notes, change a title and delete an entry. Notes live in memory for the current session. Quitting resets the notebook.
+
+With Node 24 and npm installed, run the following from the repository root.
 
 ```sh
 scripts/frameworks.sh hono
 bin/hono
 ```
 
-The script installs locked dependencies, lists routes with Hono CLI, checks a request and builds the TypeScript entry. The entry calls `app.request("/hello/Hono")` inside SpiderMonkey, reads the response and loads it into the window with `pageLoadHtml`. The smoke test clicks a button and checks the heading and updated button text.
+The script checks eight requests with Hono CLI and launches a hidden WebView. The desktop test follows links, submits forms, checks the search results and confirms deletion. It also checks that the stylesheet and client script loaded.
 
-This example renders a single response. To change routes, request and load the next response explicitly. The WebView has its own JavaScript environment. Browser navigation and fetch calls do not automatically reach the Hono instance.
+### Bring your own Hono app
+
+Use a JS or TS module with a default export implementing `fetch(request)`. The [example](https://github.com/syumai/mygobind/tree/main/examples/frameworks/hono) uses a Hono instance. Install Hono with `npm install hono` and save the following files together.
+
+**mygo.json**
+
+```json
+{
+  "name": "Notebook",
+  "mygobind": { "entry": "main.ts", "webEntry": "app.ts" }
+}
+```
+
+**main.ts**
+
+```ts
+import mygo from "mygobind";
+
+const win = mygo.newWindow({ title: "Notebook" });
+mygo.pageLoadUrl(win, "app://localhost/");
+```
+
+**app.ts**
+
+```ts
+import { Hono } from "hono";
+
+const app = new Hono();
+app.get("/", c => c.html('<a href="/notes">Read notes</a>'));
+app.get("/notes", c => c.html('<h1>Notes</h1><a href="/">Home</a>'));
+export default app;
+```
+
+Run `mygobind build` from the project directory and launch `dist/Notebook`. The builder bundles the desktop entry and the worker module separately. The embedded SpiderMonkey worker handles requests for `app://localhost/` through MyGo's protocol handler. One worker processes requests serially and keeps module state across page loads. No Cloudflare account or deployment is required.
+
+Use relative links and same-origin fetch paths. The worker sees an HTTP-style request URL internally. Serve CSS, images and browser scripts from routes. The bundler includes imported JavaScript dependencies and expects one ES module as output. The worker has Web APIs and no Node built-ins or desktop bridge. It inherits output settings only. See [runtime permissions](/permissions).
 
 ## Rails and Laravel
 

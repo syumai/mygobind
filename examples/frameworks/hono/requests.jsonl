@@ -1,0 +1,8 @@
+{"path":"/","expect":{"status":200}}
+{"path":"/notes/99","expect":{"status":404}}
+{"method":"POST","path":"/api/notes","body":{"title":" ","body":""},"expect":{"status":400}}
+{"method":"POST","path":"/api/notes","body":{"title":"Sample","body":"Night walk"},"expect":{"status":201,"body":{"path":"/notes/4"}}}
+{"path":"/notes/4","expect":{"status":200}}
+{"method":"POST","path":"/api/notes/4","body":{"title":"Edited","body":"After sunset"},"expect":{"status":200}}
+{"method":"POST","path":"/api/notes/4/delete","body":{},"expect":{"status":200}}
+{"path":"/notes/4","expect":{"status":404}}
