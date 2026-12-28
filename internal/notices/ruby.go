@@ -1,6 +1,6 @@
 //go:build ignore
 
-// Run through scripts/notices.sh with the same compiler settings as Ruby apps.
+// Run through go run ./internal/notices with the same compiler settings as Ruby apps.
 package main
 
 import (

@@ -4,6 +4,18 @@
 
 Build a desktop application from a single Perl, JavaScript, TypeScript, Python, Ruby or PHP script. The executable embeds one interpreter, a generated binding library and [MyGo](https://github.com/egoist/mygo). The target machine uses its system WebView.
 
+## Run a bundled example
+
+Install the CLI with Go 1.27.5 or newer. With the Go bin directory on your PATH, run these commands from any directory.
+
+```sh
+go install github.com/syumai/mygobind@v0.1.0-experimental.6
+mygobind example list
+mygobind example run hello-py
+```
+
+Use `mygobind example build -o bin/stockroom rails` to keep an executable. See the [example guide](examples/) for framework prerequisites. When editing the examples in this repository, use `go run . example run rails` to pick up your changes.
+
 ## Quick start
 
 With Go 1.27.5 or later, from this directory:
@@ -42,14 +54,14 @@ The [Fieldnotes example](examples/hono) serves a multi-page Hono notebook at `ap
 
 [Stockroom](examples/rails) uses Rails and Active Record for inventory management. [Wayfinder](examples/laravel) uses Laravel and Eloquent for walking itineraries. Both use SQLite. All three apps update the native title, open the print panel and confirm deletion with a native dialog. Data resets on quit.
 
-Run `scripts/frameworks.sh rails hono laravel` to fetch the sample apps, build standalone executables and test their WebViews. See the [framework guide](website/content/frameworks.md) for prerequisites and test coverage.
+Run `go run . example test` to fetch the sample apps, build standalone executables and test their WebViews. See the [framework guide](website/content/frameworks.md) for prerequisites and test coverage.
 
 ## JavaScript and TypeScript
 
-Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.5).
+Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.6).
 
 ```sh
-npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.5/mygobind-0.1.0-experimental.5.tgz
+npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.6/mygobind-0.1.0-experimental.6.tgz
 ```
 
 The package needs the desktop host at runtime. See [examples for all six languages](https://mygobind.syumai.dev/languages).
@@ -74,7 +86,7 @@ Run `mygobind build` in a directory containing `mygo.json` or `mygo.config.ts`. 
 
 Host directories, inherited environment, network and process access are disabled by default. Clipboard and shell operations require explicit grants. Other MyGo APIs and the WebView are outside this policy. See [project configuration](https://mygobind.syumai.dev/configuration) and [runtime permissions](https://mygobind.syumai.dev/permissions). Review TypeScript configuration before building because it runs on the host.
 
-**Before shipping a binary**, read the [runtime license checklist](website/content/distribution.md). PHP includes LGPL 2.1 libraries that can require relinking materials. SpiderMonkey carries MPL 2.0 source obligations. Perl and Python have separate interpreter and standard library terms. Export notices with `mygobind notices py > THIRD-PARTY-NOTICES.txt`, substituting the target extension or `cli`. Refresh them with `./scripts/notices.sh` after dependency changes.
+**Before shipping a binary**, read the [runtime license checklist](website/content/distribution.md). PHP includes LGPL 2.1 libraries that can require relinking materials. SpiderMonkey carries MPL 2.0 source obligations. Perl and Python have separate interpreter and standard library terms. Export notices with `mygobind notices py > THIRD-PARTY-NOTICES.txt`, substituting the target extension or `cli`. Refresh them with `go run ./internal/notices` after dependency changes.
 
 Use trusted scripts only. The bridge provides access to native desktop functions including the clipboard and shell. Before redistributing a binary, review the licenses of its embedded dependencies. Desktop tests have been run on macOS arm64.
 
@@ -84,7 +96,7 @@ Use trusted scripts only. The bridge provides access to native desktop functions
 go generate ./...
 go test ./...
 go vet ./...
-./smoke.sh
+go test -tags desktop -count=1 -timeout=20m -run TestDesktop .
 ```
 
 The [registry](internal/host/api.go) discovers compatible methods by reflection. The [generator](internal/generate/main.go) emits the five runtime libraries and TypeScript declarations and API reference. Regenerate after updating MyGo or the registry. See [generation](website/content/generation.md) for limits. The smoke test needs a desktop session. It compiles and starts each runtime, loads a hidden page, checks its DOM and quits.

@@ -11,10 +11,10 @@ After changing the version in `go.mod`, run these commands from the repository r
 
 ```sh
 go mod tidy
-./scripts/notices.sh
+go run ./internal/notices
 go generate ./...
 go test ./...
-./smoke.sh
+go test -tags desktop -count=1 -timeout=20m -run TestDesktop .
 ```
 
 Review the generated diff before distributing an update. The smoke test requires a desktop session. It builds apps with and without permissions for six languages and checks a WebView round trip in each. The Ruby adapter uses the mygobind_ruby build tag so the CLI can choose compiler flags for the translated VM.

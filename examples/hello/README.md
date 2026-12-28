@@ -2,6 +2,10 @@
 
 Each script opens a 500 × 320 native window and renders a greeting in the system WebView. You need Go 1.27.5 or newer and a desktop session. The builder supplies the bindings and interpreter. No language package installation is required.
 
+## Try a bundled greeting
+
+With mygobind installed, use `mygobind example run hello-py` from any directory. The other names are `hello-js`, `hello-ts`, `hello-rb`, `hello-php` and `hello-pl`. Replace `run` with `build` to save an executable in bin/.
+
 ## Build the CLI
 
 Run all commands from the [repository root](../../).

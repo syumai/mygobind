@@ -4,14 +4,16 @@ Stockroom tracks inventory with Rails, ERB, Active Record and SQLite. The databa
 
 ## Build and launch
 
-From the [repository root](../../), use Go 1.27.5 or newer, Git, Python 3, an internet connection and an active desktop session. The build fetches the gems, so you can skip installing Ruby and Bundler locally.
+You need Go 1.27.5 or newer, Git, Python 3, an internet connection and an active desktop session. The build fetches the gems, so you can skip installing Ruby and Bundler locally.
+
+With the installed CLI, run `mygobind example run rails` from any directory. To build a reusable executable from this checkout, run these commands from the [repository root](../../).
 
 ```sh
-./scripts/frameworks.sh rails
+go run . example build rails
 ./bin/rails
 ```
 
-The script fetches the pinned [Rails starter](https://github.com/syumai/go-ruby-examples/tree/6b7625596c7312e829b29d6cbd07fa46ffad0b18/rails), verifies the gems and copies [web/](web/) over the staged Rails app. It adds [shared assets](../shared/) and builds the project with [mygo.json](mygo.json). Use the script for rebuilds because this checkout contains only the files that customize the starter.
+The command fetches the pinned [Rails starter](https://github.com/syumai/go-ruby-examples/tree/6b7625596c7312e829b29d6cbd07fa46ffad0b18/rails), verifies the gems and copies [web/](web/) over the staged Rails app. It adds [shared assets](../shared/) and builds the project with [mygo.json](mygo.json). Use this command for rebuilds because this checkout contains only the files that customize the starter.
 
 ## Try it
 
@@ -24,10 +26,10 @@ The script fetches the pinned [Rails starter](https://github.com/syumai/go-ruby-
 
 Edit [main.rb](main.rb) for native actions, [the controller](web/app/controllers/products_controller.rb) for requests, [the model](web/app/models/product.rb) for validation or [the ERB view](web/app/views/products/screen.html.erb) for the interface.
 
-The build runs a hidden WebView test. Repeat it with `./bin/rails --smoke`. To reuse a prepared go-ruby-examples checkout, point RAILS_ROOT at its app directory containing `rails/`, `vendor/`, `rails_gems/` and `rails_support/`.
+Run `go run . example test rails` to rebuild and check the app in a hidden WebView. To test an existing binary, use `./bin/rails --smoke`. To reuse a prepared go-ruby-examples checkout, point RAILS_ROOT at its app directory containing `rails/`, `vendor/`, `rails_gems/` and `rails_support/`.
 
 ```sh
-RAILS_ROOT=/path/to/go-ruby-examples/app ./scripts/frameworks.sh rails
+RAILS_ROOT=/path/to/go-ruby-examples/app go run . example build rails
 ```
 
 [All examples](../) · [Framework guide](https://mygobind.syumai.dev/frameworks)

@@ -4,14 +4,16 @@ Fieldnotes is a searchable notebook. One embedded SpiderMonkey worker handles na
 
 ## Build and launch
 
-From the [repository root](../../), use Go 1.27.5 or newer, Python 3, Node 24, npm and an active desktop session.
+You need Go 1.27.5 or newer, Node 24, npm and an active desktop session.
+
+With the installed CLI, run `mygobind example run hono` from any directory. To build a reusable executable from this checkout, run these commands from the [repository root](../../).
 
 ```sh
-./scripts/frameworks.sh hono
+go run . example build hono
 ./bin/hono
 ```
 
-The script runs npm ci, lists routes, checks [eight HTTP requests](requests.jsonl) with Hono CLI, builds the executable and runs the [WebView test](smoke.ts). To rerun just the desktop test, use `./bin/hono --smoke`.
+The builder installs locked dependencies in a temporary project. To run the full test, use `go run . example test hono`. It lists routes, checks [eight HTTP requests](requests.jsonl) with Hono CLI, builds the executable and runs the [WebView test](smoke.ts). To rerun just the desktop test, use `./bin/hono --smoke`.
 
 ## Try it
 

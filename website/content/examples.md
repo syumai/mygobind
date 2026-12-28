@@ -5,7 +5,27 @@ description: Choose a sample, install its build tools and launch the desktop app
 
 Start with **Hello** to open your first window, or pick a framework to try a complete workflow. All examples use the system WebView. The commands below were tested on macOS arm64.
 
-## Get the source
+## Run without cloning
+
+Install the CLI with Go 1.27.5 or newer and put the Go bin directory on your PATH.
+
+```sh
+go install github.com/syumai/mygobind@v0.1.0-experimental.6
+mygobind example list
+mygobind example run hello-py
+```
+
+Use `hello-js`, `hello-ts`, `hello-py`, `hello-rb`, `hello-php` or `hello-pl` for a greeting. The framework targets are `hono`, `rails` and `laravel`. Check their prerequisites below.
+
+| Command | Result |
+| --- | --- |
+| `mygobind example run hono` | Build and launch a temporary app |
+| `mygobind example build rails` | Save bin/rails in the current directory |
+| `mygobind example build -o bin/walks laravel` | Choose the executable path |
+| `mygobind example test hono rails` | Check two apps in hidden WebViews |
+| `mygobind example test` | Check all three framework apps |
+
+## Build from a checkout
 
 Install Git and Go 1.27.5 or newer. Start a desktop session, then run these commands once.
 
@@ -41,14 +61,14 @@ Expect a 500 × 320 window with a greeting. Close it to quit. Edit the title or 
 
 ## Desktop web apps
 
-Install Python 3 for the test runner. Each command below prepares dependencies, builds the app and checks a hidden window. **Run the second command to open the visible window.** No development server is needed. All three apps reset their data on quit.
+The first command in each example builds a reusable executable from the checkout, including your edits. **Run the second command to open the visible window.** No development server is needed. All three apps reset their data on quit.
 
 ### Fieldnotes · Hono
 
 Install Node 24 and npm.
 
 ```sh
-./scripts/frameworks.sh hono
+go run . example build hono
 ./bin/hono
 ```
 
@@ -56,10 +76,10 @@ Select **+ New note**, save a note and search for a word from its body. Open the
 
 ### Stockroom · Rails
 
-Python downloads the pinned gems. You can build this sample without a local Ruby installation.
+Install Python 3 to download and verify the pinned gems. You can build this sample without a local Ruby installation.
 
 ```sh
-./scripts/frameworks.sh rails
+go run . example build rails
 ./bin/rails
 ```
 
@@ -70,7 +90,7 @@ Select **+ New item** and save an item with seven units. Edit it down to two uni
 Install PHP 8.5 or 8.6 and Composer 2 on the build machine.
 
 ```sh
-./scripts/frameworks.sh laravel
+go run . example build laravel
 ./bin/laravel
 ```
 
@@ -80,4 +100,4 @@ Select **+ New walk**, enter an itinerary and set its duration to 30 minutes. Re
 
 Run `./bin/rails --smoke`, `./bin/laravel --smoke` or `./bin/hono --smoke` to repeat a test without rebuilding. The tests use their own sample data, accept deletion automatically and generate a PDF in memory.
 
-Each framework directory contains the desktop entry, a mygo.json configuration and a web directory. Use the build script after editing. It assembles the Rails and Laravel starters with their dependencies and shared assets. See the [framework integration guide](/frameworks) for the request handlers, storage and native actions.
+Each framework directory contains the desktop entry, a mygo.json configuration and a web directory. Use `go run . example build NAME` after editing. The command assembles the Rails and Laravel starters with their dependencies and shared assets. See the [framework integration guide](/frameworks) for the request handlers, storage and native actions.

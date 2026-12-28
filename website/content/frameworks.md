@@ -3,7 +3,7 @@ title: Rails, Hono and Laravel
 description: Bundle a web app, open a native window and test the rendered page.
 ---
 
-These [desktop examples](https://github.com/syumai/mygobind/tree/main/examples) run framework code inside the executable. They need a system WebView. None starts a development server or requires a listening socket. Run the tests from the repository root with Go 1.27.5 or newer, Git, Python 3 and an active desktop session. The script downloads build dependencies and stores executables in bin/.
+These [desktop examples](https://github.com/syumai/mygobind/tree/main/examples) run framework code inside the executable. They need a system WebView. None starts a development server or requires a listening socket. The commands below use the [installed CLI](/examples) and Go 1.27.5 or newer. Run them in a desktop session. The builder downloads dependencies and stores executables in bin/.
 
 See [Build and run examples](/examples) for a walkthrough of each app.
 
@@ -26,11 +26,11 @@ The three apps use MyGo to set the window title from the current page, open the 
 With Node 24 and npm installed, run the following from the repository root.
 
 ```sh
-scripts/frameworks.sh hono
-bin/hono
+mygobind example build hono
+./bin/hono
 ```
 
-The script checks eight requests with Hono CLI and launches a hidden WebView. The desktop test follows links, submits forms, checks the search results and confirms deletion. It also checks that the stylesheet and client script loaded.
+`mygobind example test hono` checks eight requests with Hono CLI and launches a hidden WebView. The desktop test follows links, submits forms, checks the search results and confirms deletion. It also checks that the stylesheet and client script loaded.
 
 ### Bring your own Hono app
 
@@ -88,15 +88,15 @@ Run `mygobind build` from this project. The entry creates a window and calls `My
 
 MyGo forwards requests for the app scheme to an in-process handler. The handler uses a separate guest with a private copy of the bundled files. Desktop script permissions do not grant that guest host files, environment variables or subprocess access. Treat all bundled code and pages as trusted. Keep external content out of this window. Review [runtime permissions](/permissions) and [distribution requirements](/distribution).
 
-**Inspect the entire staging tree.** Every regular file outside .git can become part of the executable. Remove credentials, logs, caches containing user data and unnecessary dependencies. Packaging rejects symlinks, special files, .env files and master.key. The executable provides no secrecy. The staging script merges each sample’s web directory and the shared CSS and JavaScript into the bundle.
+**Inspect the entire staging tree.** Every regular file outside .git can become part of the executable. Remove credentials, logs, caches containing user data and unnecessary dependencies. Packaging rejects symlinks, special files, .env files and master.key. The executable provides no secrecy. The builder merges each sample’s web directory and the shared CSS and JavaScript into the bundle.
 
 ### Rails
 
-The builder downloads [go-ruby](https://github.com/syumai/go-ruby). The test script fetches the [pinned Rails example](https://github.com/syumai/go-ruby-examples/tree/6b7625596c7312e829b29d6cbd07fa46ffad0b18/rails) and verifies its gem downloads. To reuse a prepared checkout, set `RAILS_ROOT` to its app directory. The tested layout contains `rails/config.ru`, `rails_gems/specifications`, `rails_support` and `vendor/<gem>/lib` under the web root. Rack uses one serialized session. A fresh Rails secret is generated on startup.
+Install Git and Python 3. The builder downloads [go-ruby](https://github.com/syumai/go-ruby). The command fetches the [pinned Rails example](https://github.com/syumai/go-ruby-examples/tree/6b7625596c7312e829b29d6cbd07fa46ffad0b18/rails) and verifies its gem downloads. To reuse a prepared checkout, set `RAILS_ROOT` to its app directory. The tested layout contains `rails/config.ru`, `rails_gems/specifications`, `rails_support` and `vendor/<gem>/lib` under the web root. Rack uses one serialized session. A fresh Rails secret is generated on startup.
 
 ```sh
-scripts/frameworks.sh rails
-bin/rails
+mygobind example build rails
+./bin/rails
 ```
 
 Stockroom uses Rails 8.1.4.1, ERB and Active Record. Its dashboard shows totals and low-stock counts. Add an item with a name, quantity and location. Change the quantity to two, select **Under 5 units**, then open the item to print its stock card. The server validates changes before saving them to SQLite.
@@ -105,13 +105,13 @@ The builder does not install gems. Applications requiring arbitrary native exten
 
 ### Laravel
 
-Install Composer 2 and PHP 8.5 or 8.6 on the build machine. The test script fetches [Tokyo on foot](https://github.com/syumai/go-php-examples/tree/f0ff7fab8a4aa1ce611e07ee23a845908c43cffe/laravel) and installs production dependencies from composer.lock. Set `LARAVEL_ROOT` to reuse an installed sample. Include the installed vendor directory, application files and public/index.php. The handler sends requests to the PHP front controller. Wayfinder adds an Eloquent model, input validation, a Blade interface and a SQLite database. Create a walk, enter its itinerary, then change its duration. The dashboard recalculates the total for the selected time range. Open a walk to print the itinerary.
+Install Git, Composer 2 and PHP 8.5 or 8.6 on the build machine. The command fetches [Tokyo on foot](https://github.com/syumai/go-php-examples/tree/f0ff7fab8a4aa1ce611e07ee23a845908c43cffe/laravel) and installs production dependencies from composer.lock. Set `LARAVEL_ROOT` to reuse an installed sample. Include the installed vendor directory, application files and public/index.php. The handler sends requests to the PHP front controller. Wayfinder adds an Eloquent model, input validation, a Blade interface and a SQLite database. Create a walk, enter its itinerary, then change its duration. The dashboard recalculates the total for the selected time range. Open a walk to print the itinerary.
 
 ```sh
-scripts/frameworks.sh laravel
-bin/laravel
+mygobind example build laravel
+./bin/laravel
 ```
 
 PHP creates a fresh interpreter per request. The example explicitly enables [webTemp](/permissions) so the interpreters share one private writable copy of the web root. This keeps the SQLite database and compiled Blade views available across navigations. A normal shutdown removes the copy. Forced termination may leave files in the OS temporary directory.
 
-The test script accepts multiple targets, for example `scripts/frameworks.sh rails hono laravel`. The generated binaries accept `--smoke` to repeat the hidden WebView check.
+Run `mygobind example test` for all three apps or name a subset with `mygobind example test rails laravel`. The generated binaries accept `--smoke` to repeat the hidden WebView check.

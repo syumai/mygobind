@@ -33,9 +33,12 @@ func main() {
 	}
 }
 
-const usage = "Experimental — usage: mygobind build [--allow Method,Method] [-o output] [script | project-dir | --config file]\n       mygobind methods\n       mygobind notices {cli,pl,js,ts,py,php,rb}"
+const usage = "Experimental — usage: mygobind build [--allow Method,Method] [-o output] [script | project-dir | --config file]\n       mygobind example {list|build|run|test} [NAME...]\n       mygobind methods\n       mygobind notices {cli,pl,js,ts,py,php,rb}"
 
 func run(args []string) error {
+	if len(args) > 0 && args[0] == "example" {
+		return examples(args[1:])
+	}
 	if len(args) == 2 && args[0] == "notices" {
 		name := args[1]
 		if _, ok := langs["."+name]; !ok && name != "cli" {
@@ -94,8 +97,11 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	input := spec.input
-	*out = spec.output
+	return build(spec)
+}
+
+func build(spec buildSpec) error {
+	input, out := spec.input, spec.output
 	ext := filepath.Ext(input)
 	l, ok := langs[strings.ToLower(ext)]
 	if !ok {
@@ -111,13 +117,13 @@ func run(args []string) error {
 			return err
 		}
 	}
-	if *out == "" {
-		*out = strings.TrimSuffix(filepath.Base(input), ext)
+	if out == "" {
+		out = strings.TrimSuffix(filepath.Base(input), ext)
 		if windowsTarget() {
-			*out += ".exe"
+			out += ".exe"
 		}
 	}
-	dest, err := filepath.Abs(*out)
+	dest, err := filepath.Abs(out)
 	if err != nil {
 		return err
 	}

@@ -19,7 +19,7 @@ jobs:
       - run: go generate ./... && git diff --exit-code -- bindings website/content/api.md website/public/mygobind.schema.json
       - run: go test ./... && go vet ./...
       - name: Build and launch six desktop apps with and without permissions
-        run: ./smoke.sh
+        run: go test -tags desktop -count=1 -timeout=20m -run TestDesktop .
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -28,7 +28,8 @@ jobs:
           php-version: '8.5'
           tools: composer:v2
           coverage: none
-      - run: scripts/frameworks.sh rails hono laravel
+      - name: Build and test the three framework examples
+        run: go run . example test
   docs:
     runs-on: ubuntu-latest
     steps:

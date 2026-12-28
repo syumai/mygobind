@@ -4,14 +4,16 @@ Wayfinder plans walks with Laravel, Blade, Eloquent and SQLite. You can filter b
 
 ## Build and launch
 
-From the [repository root](../../), use Go 1.27.5 or newer, Git, Python 3, Composer 2, PHP 8.5 or 8.6, an internet connection and an active desktop session. The finished app includes its PHP runtime.
+You need Go 1.27.5 or newer, Git, Composer 2, PHP 8.5 or 8.6, an internet connection and an active desktop session. The finished app includes its PHP runtime.
+
+With the installed CLI, run `mygobind example run laravel` from any directory. To build a reusable executable from this checkout, run these commands from the [repository root](../../).
 
 ```sh
-./scripts/frameworks.sh laravel
+go run . example build laravel
 ./bin/laravel
 ```
 
-The script fetches the pinned [Laravel starter](https://github.com/syumai/go-php-examples/tree/f0ff7fab8a4aa1ce611e07ee23a845908c43cffe/laravel), installs production dependencies from composer.lock and adds [web/](web/) and the [shared assets](../shared/). Use the script for rebuilds because the front controller, bootstrap files and Composer packages come from the starter.
+The command fetches the pinned [Laravel starter](https://github.com/syumai/go-php-examples/tree/f0ff7fab8a4aa1ce611e07ee23a845908c43cffe/laravel), installs production dependencies from composer.lock and adds [web/](web/) and the [shared assets](../shared/). Use this command for rebuilds because the front controller, bootstrap files and Composer packages come from the starter.
 
 ## Try it
 
@@ -26,10 +28,10 @@ Edit [main.php](main.php) for native actions, [routes](web/routes/web.php) and [
 
 [mygo.json](mygo.json) enables `permissions.webTemp` so separate PHP requests share the same SQLite file and Blade cache. Normal shutdown removes the private working directory. A crash can leave files in the OS temporary directory.
 
-The build runs a hidden WebView test. Repeat it with `./bin/laravel --smoke`. To reuse a prepared checkout, point LARAVEL_ROOT at the starter directory containing `vendor/autoload.php`.
+Run `go run . example test laravel` to rebuild and check the app in a hidden WebView. To test an existing binary, use `./bin/laravel --smoke`. To reuse a prepared checkout, point LARAVEL_ROOT at the starter directory containing `vendor/autoload.php`.
 
 ```sh
-LARAVEL_ROOT=/path/to/go-php-examples/laravel ./scripts/frameworks.sh laravel
+LARAVEL_ROOT=/path/to/go-php-examples/laravel go run . example build laravel
 ```
 
 [All examples](../) · [Framework guide](https://mygobind.syumai.dev/frameworks)
