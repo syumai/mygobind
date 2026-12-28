@@ -3,7 +3,7 @@ title: API reference
 description: Generated from the MyGo methods available to scripts.
 ---
 
-Use the first column with Python (mygobind.) or Perl (MyGoBind::). Use the second with JavaScript and TypeScript (mygobind.) or PHP (MyGoBind::). Window and Page methods take a numeric window ID first. The final function parameter of event methods is a callback. See [Values and events](/events). Pass the exact permission name to `--allow`. Only `App.Quit` and `Off` are available by default. See [Permissions](/permissions).
+Use the first column with Python (`mygo.`) or Perl (import by name). Use the second with JavaScript and TypeScript (`mygo.`) or PHP (`MyGo::`). See [language examples](/languages) for imports. Window and Page methods take a numeric window ID first. The final function parameter of event methods is a callback. See [Values and events](/events). Pass the exact permission name to `--allow`. Only `App.Quit` and `Off` are available by default. See [Permissions](/permissions).
 
 
 ## App
@@ -22,7 +22,7 @@ Use the first column with Python (mygobind.) or Perl (MyGoBind::). Use the secon
 | `app_is_hidden` | `appIsHidden` | `App.IsHidden` | `func() bool` |
 | `app_is_packaged` | `appIsPackaged` | `App.IsPackaged` | `func() bool` |
 | `app_is_ready` | `appIsReady` | `App.IsReady` | `func() bool` |
-| `app_is_url_scheme_registered` | `appIsURLSchemeRegistered` | `App.IsURLSchemeRegistered` | `func(string) bool` |
+| `app_is_url_scheme_registered` | `appIsUrlSchemeRegistered` | `App.IsURLSchemeRegistered` | `func(string) bool` |
 | `app_languages` | `appLanguages` | `App.Languages` | `func() []string` |
 | `app_locale` | `appLocale` | `App.Locale` | `func() string` |
 | `app_name` | `appName` | `App.Name` | `func() string` |
@@ -37,7 +37,7 @@ Use the first column with Python (mygobind.) or Perl (MyGoBind::). Use the secon
 | `app_quit` | `appQuit` | `App.Quit` | `func()` |
 | `app_recent_documents` | `appRecentDocuments` | `App.RecentDocuments` | `func() []string` |
 | `app_region` | `appRegion` | `App.Region` | `func() i18n.Region` |
-| `app_register_url_scheme` | `appRegisterURLScheme` | `App.RegisterURLScheme` | `func(string) error` |
+| `app_register_url_scheme` | `appRegisterUrlScheme` | `App.RegisterURLScheme` | `func(string) error` |
 | `app_restored_state` | `appRestoredState` | `App.RestoredState` | `func() []uint8` |
 | `app_set_activation_policy` | `appSetActivationPolicy` | `App.SetActivationPolicy` | `func(mygo.ActivationPolicy)` |
 | `app_set_badge_count` | `appSetBadgeCount` | `App.SetBadgeCount` | `func(int)` |
@@ -48,7 +48,7 @@ Use the first column with Python (mygobind.) or Perl (MyGoBind::). Use the secon
 | `app_set_version` | `appSetVersion` | `App.SetVersion` | `func(string)` |
 | `app_show` | `appShow` | `App.Show` | `func()` |
 | `app_show_about_panel` | `appShowAboutPanel` | `App.ShowAboutPanel` | `func(mygo.AboutPanelOptions)` |
-| `app_unregister_url_scheme` | `appUnregisterURLScheme` | `App.UnregisterURLScheme` | `func(string) error` |
+| `app_unregister_url_scheme` | `appUnregisterUrlScheme` | `App.UnregisterURLScheme` | `func(string) error` |
 | `app_version` | `appVersion` | `App.Version` | `func() string` |
 | `app_was_opened_at_login` | `appWasOpenedAtLogin` | `App.WasOpenedAtLogin` | `func() bool` |
 
@@ -69,10 +69,10 @@ Use the first column with Python (mygobind.) or Perl (MyGoBind::). Use the secon
 | `clipboard_on_changed` | `clipboardOnChanged` | `Clipboard.OnChanged` | `func(func()) func()` |
 | `clipboard_read_files` | `clipboardReadFiles` | `Clipboard.ReadFiles` | `func() ([]string, error)` |
 | `clipboard_read_format` | `clipboardReadFormat` | `Clipboard.ReadFormat` | `func(transfer.Format) ([]uint8, error)` |
-| `clipboard_read_html` | `clipboardReadHTML` | `Clipboard.ReadHTML` | `func() string` |
+| `clipboard_read_html` | `clipboardReadHtml` | `Clipboard.ReadHTML` | `func() string` |
 | `clipboard_read_image` | `clipboardReadImage` | `Clipboard.ReadImage` | `func() []uint8` |
 | `clipboard_read_text` | `clipboardReadText` | `Clipboard.ReadText` | `func() string` |
-| `clipboard_write_html` | `clipboardWriteHTML` | `Clipboard.WriteHTML` | `func(string)` |
+| `clipboard_write_html` | `clipboardWriteHtml` | `Clipboard.WriteHTML` | `func(string)` |
 | `clipboard_write_image` | `clipboardWriteImage` | `Clipboard.WriteImage` | `func([]uint8) error` |
 | `clipboard_write_text` | `clipboardWriteText` | `Clipboard.WriteText` | `func(string)` |
 
@@ -126,7 +126,7 @@ Use the first column with Python (mygobind.) or Perl (MyGoBind::). Use the secon
 | `page_close_dev_tools` | `pageCloseDevTools` | `Page.CloseDevTools` | `func(*mygo.Page)` |
 | `page_eval` | `pageEval` | `Page.Eval` | `func(*mygo.Page, string) (interface {}, error)` |
 | `page_find_in_page` | `pageFindInPage` | `Page.FindInPage` | `func(*mygo.Page, string, mygo.FindOptions) (mygo.FindResult, error)` |
-| `page_gpu_process_id` | `pageGPUProcessID` | `Page.GPUProcessID` | `func(*mygo.Page) int` |
+| `page_gpu_process_id` | `pageGpuProcessId` | `Page.GPUProcessID` | `func(*mygo.Page) int` |
 | `page_go_back` | `pageGoBack` | `Page.GoBack` | `func(*mygo.Page)` |
 | `page_go_forward` | `pageGoForward` | `Page.GoForward` | `func(*mygo.Page)` |
 | `page_is_audible` | `pageIsAudible` | `Page.IsAudible` | `func(*mygo.Page) bool` |
@@ -135,14 +135,14 @@ Use the first column with Python (mygobind.) or Perl (MyGoBind::). Use the secon
 | `page_is_loading` | `pageIsLoading` | `Page.IsLoading` | `func(*mygo.Page) bool` |
 | `page_is_picture_in_picture_active` | `pageIsPictureInPictureActive` | `Page.IsPictureInPictureActive` | `func(*mygo.Page) bool` |
 | `page_load_file` | `pageLoadFile` | `Page.LoadFile` | `func(*mygo.Page, string) error` |
-| `page_load_html` | `pageLoadHTML` | `Page.LoadHTML` | `func(*mygo.Page, string, string)` |
-| `page_load_url` | `pageLoadURL` | `Page.LoadURL` | `func(*mygo.Page, string) error` |
-| `page_on_dom_ready` | `pageOnDOMReady` | `Page.OnDOMReady` | `func(*mygo.Page, func()) func()` |
+| `page_load_html` | `pageLoadHtml` | `Page.LoadHTML` | `func(*mygo.Page, string, string)` |
+| `page_load_url` | `pageLoadUrl` | `Page.LoadURL` | `func(*mygo.Page, string) error` |
+| `page_on_dom_ready` | `pageOnDomReady` | `Page.OnDOMReady` | `func(*mygo.Page, func()) func()` |
 | `page_on_did_finish_load` | `pageOnDidFinishLoad` | `Page.OnDidFinishLoad` | `func(*mygo.Page, func()) func()` |
 | `page_open_dev_tools` | `pageOpenDevTools` | `Page.OpenDevTools` | `func(*mygo.Page)` |
 | `page_print` | `pagePrint` | `Page.Print` | `func(*mygo.Page)` |
-| `page_print_to_pdf` | `pagePrintToPDF` | `Page.PrintToPDF` | `func(*mygo.Page, mygo.PDFOptions) ([]uint8, error)` |
-| `page_process_id` | `pageProcessID` | `Page.ProcessID` | `func(*mygo.Page) int` |
+| `page_print_to_pdf` | `pagePrintToPdf` | `Page.PrintToPDF` | `func(*mygo.Page, mygo.PDFOptions) ([]uint8, error)` |
+| `page_process_id` | `pageProcessId` | `Page.ProcessID` | `func(*mygo.Page) int` |
 | `page_reload` | `pageReload` | `Page.Reload` | `func(*mygo.Page)` |
 | `page_reload_ignoring_cache` | `pageReloadIgnoringCache` | `Page.ReloadIgnoringCache` | `func(*mygo.Page)` |
 | `page_session_state` | `pageSessionState` | `Page.SessionState` | `func(*mygo.Page) ([]uint8, error)` |
@@ -155,7 +155,7 @@ Use the first column with Python (mygobind.) or Perl (MyGoBind::). Use the secon
 | `page_theme_color` | `pageThemeColor` | `Page.ThemeColor` | `func(*mygo.Page) (color.NRGBA, bool)` |
 | `page_toggle_dev_tools` | `pageToggleDevTools` | `Page.ToggleDevTools` | `func(*mygo.Page)` |
 | `page_toggle_picture_in_picture` | `pageTogglePictureInPicture` | `Page.TogglePictureInPicture` | `func(*mygo.Page)` |
-| `page_url` | `pageURL` | `Page.URL` | `func(*mygo.Page) string` |
+| `page_url` | `pageUrl` | `Page.URL` | `func(*mygo.Page) string` |
 | `page_user_agent` | `pageUserAgent` | `Page.UserAgent` | `func(*mygo.Page) string` |
 | `page_window` | `pageWindow` | `Page.Window` | `func(*mygo.Page) *mygo.Window` |
 | `page_zoom_factor` | `pageZoomFactor` | `Page.ZoomFactor` | `func(*mygo.Page) float64` |
@@ -195,7 +195,7 @@ Use the first column with Python (mygobind.) or Perl (MyGoBind::). Use the secon
 | `theme_is_dark` | `themeIsDark` | `Theme.IsDark` | `func() bool` |
 | `theme_on_updated` | `themeOnUpdated` | `Theme.OnUpdated` | `func(func()) func()` |
 | `theme_preferences` | `themePreferences` | `Theme.Preferences` | `func() mygo.ThemePreferences` |
-| `theme_set_gtkcss` | `themeSetGTKCSS` | `Theme.SetGTKCSS` | `func(string) error` |
+| `theme_set_gtkcss` | `themeSetGtkcss` | `Theme.SetGTKCSS` | `func(string) error` |
 | `theme_set_source` | `themeSetSource` | `Theme.SetSource` | `func(mygo.ThemeSource)` |
 | `theme_source` | `themeSource` | `Theme.Source` | `func() mygo.ThemeSource` |
 | `theme_window_buttons` | `themeWindowButtons` | `Theme.WindowButtons` | `func() mygo.WindowButtons` |
@@ -218,7 +218,7 @@ Use the first column with Python (mygobind.) or Perl (MyGoBind::). Use the secon
 | `window_focus` | `windowFocus` | `Window.Focus` | `func(*mygo.Window)` |
 | `window_has_shadow` | `windowHasShadow` | `Window.HasShadow` | `func(*mygo.Window) bool` |
 | `window_hide` | `windowHide` | `Window.Hide` | `func(*mygo.Window)` |
-| `window_id` | `windowID` | `Window.ID` | `func(*mygo.Window) int` |
+| `window_id` | `windowId` | `Window.ID` | `func(*mygo.Window) int` |
 | `window_ignores_mouse_events` | `windowIgnoresMouseEvents` | `Window.IgnoresMouseEvents` | `func(*mygo.Window) bool` |
 | `window_invalidate` | `windowInvalidate` | `Window.Invalidate` | `func(*mygo.Window)` |
 | `window_is_always_on_top` | `windowIsAlwaysOnTop` | `Window.IsAlwaysOnTop` | `func(*mygo.Window) bool` |

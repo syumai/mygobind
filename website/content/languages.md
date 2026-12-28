@@ -1,78 +1,89 @@
 ---
 title: Language examples
-description: The same window in four languages, with one interpreter per build.
+description: Use a short local name for the same desktop APIs in five languages.
 ---
 
-The builder loads the generated library before the entry script. All five examples create a window and load HTML. The empty string is the base URL.
+The distribution name is **mygobind**. Each example opens a window and loads HTML. The optional base URL defaults to an empty string. The permission names are always the original Go names, even when local spelling differs.
 
-## Perl
+## JavaScript and TypeScript
 
-[goccy/go-perl](https://github.com/goccy/go-perl) · Call MyGoBind:: functions directly. Use JSON::PP::true() and JSON::PP::false() for Boolean options.
-
-```perl
-use strict;
-use warnings;
-my $win = MyGoBind::new_window({Title => "Perl", Width => 500, Height => 320});
-MyGoBind::page_load_html($win, "<h1>Hello from Perl</h1>", "");
-```
+Both use the same ES module and [SpiderMonkey runtime](https://github.com/goccy/go-spidermonkey). The CLI resolves `mygobind` internally. Install the [package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.1) for editor completions and TypeScript declarations in your own project.
 
 ```sh
-mygobind build --allow NewWindow,Page.LoadHTML -o hello-pl examples/hello.pl
+npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.1/mygobind-0.1.0-experimental.1.tgz
 ```
 
-## JavaScript
+The module requires the desktop host. Browser APIs such as `document` live inside the WebView. The builder accepts a single file and only resolves imports from `mygobind`. Both the default import and [named imports](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import) are supported. For example, `import { newWindow, pageLoadHtml } from "mygobind"` lets you call those functions directly.
 
-[goccy/go-spidermonkey](https://github.com/goccy/go-spidermonkey) · The script runs in SpiderMonkey. Browser globals like document exist in the WebView only. This runtime does not provide Node.js APIs.
+### JavaScript
+
+Use lower camel case, including acronyms such as Html and Url. The original spellings such as `pageLoadHTML` still work.
 
 ```javascript
-const win = mygobind.newWindow({Title: "JavaScript", Width: 500, Height: 320});
-mygobind.pageLoadHTML(win, "<h1>Hello from SpiderMonkey</h1>", "");
+import mygo from "mygobind";
+const win = mygo.newWindow({title: "JavaScript", width: 500, height: 320});
+mygo.pageLoadHtml(win, "<h1>Hello from SpiderMonkey</h1>");
 ```
 
 ```sh
 mygobind build --allow NewWindow,Page.LoadHTML -o hello-js examples/hello.js
 ```
 
-## TypeScript
+### TypeScript
 
-The generated [TypeScript declarations](https://github.com/syumai/mygobind/blob/main/bindings/mygobind.d.ts) describe the global API. The CLI strips types with esbuild and executes the result in SpiderMonkey. Use a self-contained script. Package imports are not bundled.
+The package includes [module declarations](https://www.typescriptlang.org/docs/handbook/declaration-files/templates/module-d-ts.html). The CLI transpiles with esbuild. Check types separately. In the source checkout, run `npm ci --prefix website` followed by `website/node_modules/.bin/tsc -p tsconfig.json`.
 
 ```ts
-/// <reference path="../bindings/mygobind.d.ts" />
-const options: mygobind.WindowOptions = {Title: "TypeScript", Width: 500, Height: 320};
-const win: number = mygobind.newWindow(options);
-mygobind.pageLoadHTML(win, "<h1>Hello from TypeScript</h1>", "");
+import mygo from "mygobind";
+const options: mygo.WindowOptions = {title: "TypeScript", width: 500, height: 320};
+const win: number = mygo.newWindow(options);
+mygo.pageLoadHtml(win, "<h1>Hello from TypeScript</h1>");
 ```
 
 ```sh
-npm ci --prefix website
-website/node_modules/.bin/tsc --strict --noEmit examples/hello.ts
 mygobind build --allow NewWindow,Page.LoadHTML -o hello-ts examples/hello.ts
 ```
 
 ## Python
 
-[goccy/go-python](https://github.com/goccy/go-python) · The host preloads the mygobind module. Use Python dictionaries for option objects.
+[go-python](https://github.com/goccy/go-python) preloads the module. Use a local import alias and [PEP 8](https://peps.python.org/pep-0008/) snake_case functions. You can also write `from mygobind import new_window, page_load_html`.
 
 ```python
-import mygobind
+import mygobind as mygo
 
-window = mygobind.new_window({"Title": "Python", "Width": 500, "Height": 320})
-mygobind.page_load_html(window, "<h1>Hello from Python</h1>", "")
+window = mygo.new_window({"title": "Python", "width": 500, "height": 320})
+mygo.page_load_html(window, "<h1>Hello from Python</h1>")
 ```
 
 ```sh
 mygobind build --allow NewWindow,Page.LoadHTML -o hello-py examples/hello.py
 ```
 
+## Perl
+
+[go-perl](https://github.com/goccy/go-perl) preloads MyGoBind. Explicit imports keep the caller’s namespace small. You can also call `MyGoBind::new_window` directly. Follow [perlstyle](https://perldoc.perl.org/perlstyle) for function names and use `JSON::PP::true()` or `JSON::PP::false()` for booleans.
+
+```perl
+use strict;
+use warnings;
+use MyGoBind qw(new_window page_load_html);
+my $win = new_window({title => "Perl", width => 500, height => 320});
+page_load_html($win, "<h1>Hello from Perl</h1>");
+```
+
+```sh
+mygobind build --allow NewWindow,Page.LoadHTML -o hello-pl examples/hello.pl
+```
+
 ## PHP
 
-[syumai/go-php](https://github.com/syumai/go-php) · Use a PHP script with a single code block. Pass associative arrays for options and positional arguments for calls.
+[go-php](https://github.com/syumai/go-php) runs one PHP code block. Use a [class alias](https://www.php.net/manual/en/language.namespaces.importing.php) with [PSR-1](https://www.php-fig.org/psr/psr-1/) method casing. Supply options as associative arrays and pass method arguments positionally.
 
 ```php
 <?php
-$win = MyGoBind::newWindow(["Title" => "PHP", "Width" => 500, "Height" => 320]);
-MyGoBind::pageLoadHTML($win, "<h1>Hello from PHP</h1>", "");
+use MyGoBind as MyGo;
+$win = MyGo::newWindow(["title" => "PHP", "width" => 500, "height" => 320]);
+MyGo::pageLoadHtml($win, "<h1>Hello from PHP</h1>");
 ```
 
 ```sh

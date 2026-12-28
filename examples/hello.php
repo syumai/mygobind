@@ -1,3 +1,4 @@
 <?php
-$win = MyGoBind::newWindow(["Title" => "PHP", "Width" => 500, "Height" => 320]);
-MyGoBind::pageLoadHTML($win, "<h1>Hello from PHP</h1>", "");
+use MyGoBind as MyGo;
+$win = MyGo::newWindow(["title" => "PHP", "width" => 500, "height" => 320]);
+MyGo::pageLoadHtml($win, "<h1>Hello from PHP</h1>");

@@ -1,6 +1,7 @@
-const w = mygobind.newWindow({Title: "JS", Hidden: true});
-mygobind.pageOnDidFinishLoad(w, () => {
-    if (mygobind.pageEval(w, "document.body.textContent") !== "Hello") throw Error("unexpected page");
-    mygobind.appQuit();
+import { newWindow, pageOnDidFinishLoad, pageEval, appQuit, pageLoadHtml } from "mygobind";
+const w = newWindow({Title: "JS", Hidden: true});
+pageOnDidFinishLoad(w, () => {
+    if (pageEval(w, "document.body.textContent") !== "Hello") throw Error("unexpected page");
+    appQuit();
 });
-mygobind.pageLoadHTML(w, "<body>Hello</body>", "");
+pageLoadHtml(w, "<body>Hello</body>");

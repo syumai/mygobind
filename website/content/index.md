@@ -24,10 +24,10 @@ Keep Go on your development machine. The first app build downloads Go modules an
 Save this as `hello.py`. The host starts the event loop and runs your script once MyGo is ready.
 
 ```python
-import mygobind
+import mygobind as mygo
 
-window = mygobind.new_window({"Title": "Notes", "Width": 500, "Height": 320})
-mygobind.page_load_html(window, """
+window = mygo.new_window({"Title": "Notes", "Width": 500, "Height": 320})
+mygo.page_load_html(window, """
   <style>body { font: 18px system-ui; margin: 2em }</style>
   <h1>Notes</h1>
   <p contenteditable>Type your first note here.</p>

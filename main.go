@@ -98,12 +98,11 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	if strings.EqualFold(ext, ".ts") {
-		result := api.Transform(string(source), api.TransformOptions{Loader: api.LoaderTS, Sourcefile: input, Format: api.FormatIIFE, Target: api.ES2022})
-		if len(result.Errors) > 0 {
-			return fmt.Errorf("%s", strings.Join(api.FormatMessages(result.Errors, api.FormatMessagesOptions{Kind: api.ErrorMessage}), ""))
+	if l.engine == "js" {
+		source, err = compileJS(input, source, strings.EqualFold(ext, ".ts"))
+		if err != nil {
+			return err
 		}
-		source = result.Code
 	}
 	if *out == "" {
 		*out = strings.TrimSuffix(filepath.Base(input), ext)
@@ -172,4 +171,34 @@ func main(){
 }
 `, l.engine, l.lib, grants)
 	return os.WriteFile(filepath.Join(dir, "main.go"), []byte(main), 0600)
+}
+
+// Restrict module resolution to the generated binding. No package manager or
+// project filesystem is required to build a single-file application.
+func compileJS(filename string, source []byte, ts bool) ([]byte, error) {
+	loader := api.LoaderJS
+	if ts {
+		loader = api.LoaderTS
+	}
+	library, err := files.ReadFile("bindings/index.js")
+	if err != nil {
+		return nil, err
+	}
+	module := string(library)
+	plugin := api.Plugin{Name: "mygobind", Setup: func(build api.PluginBuild) {
+		build.OnResolve(api.OnResolveOptions{Filter: ".*"}, func(args api.OnResolveArgs) (api.OnResolveResult, error) {
+			if args.Path != "mygobind" {
+				return api.OnResolveResult{}, fmt.Errorf("unsupported import %q (only mygobind is bundled)", args.Path)
+			}
+			return api.OnResolveResult{Path: args.Path, Namespace: "embedded"}, nil
+		})
+		build.OnLoad(api.OnLoadOptions{Filter: ".*", Namespace: "embedded"}, func(api.OnLoadArgs) (api.OnLoadResult, error) {
+			return api.OnLoadResult{Contents: &module, Loader: api.LoaderJS}, nil
+		})
+	}}
+	result := api.Build(api.BuildOptions{Stdin: &api.StdinOptions{Contents: string(source), Sourcefile: filename, Loader: loader}, Bundle: true, Write: false, Plugins: []api.Plugin{plugin}, Format: api.FormatIIFE, Target: api.ES2022})
+	if len(result.Errors) > 0 {
+		return nil, fmt.Errorf("%s", strings.Join(api.FormatMessages(result.Errors, api.FormatMessagesOptions{Kind: api.ErrorMessage}), ""))
+	}
+	return result.OutputFiles[0].Contents, nil
 }

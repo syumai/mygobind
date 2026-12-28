@@ -1,4 +1,5 @@
 use strict;
 use warnings;
-my $win = MyGoBind::new_window({Title => "Perl", Width => 500, Height => 320});
-MyGoBind::page_load_html($win, "<h1>Hello from Perl</h1>", "");
+use MyGoBind qw(new_window page_load_html);
+my $win = new_window({title => "Perl", width => 500, height => 320});
+page_load_html($win, "<h1>Hello from Perl</h1>");

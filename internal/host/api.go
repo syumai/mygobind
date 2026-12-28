@@ -127,6 +127,9 @@ func (b *Bridge) Call(request string) (response string, err error) {
 	if !b.allowed[req.Name] {
 		return "", fmt.Errorf("permission denied (build with --allow %s)", req.Name)
 	}
+	if req.Name == "Page.LoadHTML" && len(req.Args) == 2 {
+		req.Args = append(req.Args, json.RawMessage(`""`))
+	}
 	t := method.Fn.Type()
 	if len(req.Args) != t.NumIn() {
 		return "", fmt.Errorf("expected %d arguments, got %d", t.NumIn(), len(req.Args))

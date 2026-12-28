@@ -7,10 +7,10 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - run: go generate ./... && git diff --exit-code -- bindings website/content/api.md
@@ -20,14 +20,14 @@ jobs:
   docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: npm ci
         working-directory: website
-      - run: website/node_modules/.bin/tsc --noEmit --strict examples/hello.ts testdata/smoke.ts
+      - run: website/node_modules/.bin/tsc -p tsconfig.json
       - run: npm run build
         working-directory: website

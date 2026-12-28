@@ -1,7 +1,7 @@
-/// <reference path="../bindings/mygobind.d.ts" />
-const w: number = mygobind.newWindow({Title: "TS", Hidden: true});
-mygobind.pageOnDidFinishLoad(w, () => {
-    if (mygobind.pageEval(w, "document.body.textContent") !== "Hello") throw Error("unexpected page");
-    mygobind.appQuit();
+import mygo from "mygobind";
+const w: number = mygo.newWindow({Title: "TS", Hidden: true});
+mygo.pageOnDidFinishLoad(w, () => {
+    if (mygo.pageEval(w, "document.body.textContent") !== "Hello") throw Error("unexpected page");
+    mygo.appQuit();
 });
-mygobind.pageLoadHTML(w, "<body>Hello</body>", "");
+mygo.pageLoadHtml(w, "<body>Hello</body>");

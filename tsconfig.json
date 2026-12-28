@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "paths": { "mygobind": ["./bindings/index.d.ts"] }
+  },
+  "include": ["examples/*.ts", "testdata/*.ts"]
+}

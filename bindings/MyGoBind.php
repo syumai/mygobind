@@ -28,7 +28,7 @@ final class MyGoBind {
     public static function appIsHidden(...$args) { return self::invoke('App.IsHidden', $args); }
     public static function appIsPackaged(...$args) { return self::invoke('App.IsPackaged', $args); }
     public static function appIsReady(...$args) { return self::invoke('App.IsReady', $args); }
-    public static function appIsURLSchemeRegistered(...$args) { return self::invoke('App.IsURLSchemeRegistered', $args); }
+    public static function appIsUrlSchemeRegistered(...$args) { return self::invoke('App.IsURLSchemeRegistered', $args); }
     public static function appLanguages(...$args) { return self::invoke('App.Languages', $args); }
     public static function appLocale(...$args) { return self::invoke('App.Locale', $args); }
     public static function appName(...$args) { return self::invoke('App.Name', $args); }
@@ -43,7 +43,7 @@ final class MyGoBind {
     public static function appQuit(...$args) { return self::invoke('App.Quit', $args); }
     public static function appRecentDocuments(...$args) { return self::invoke('App.RecentDocuments', $args); }
     public static function appRegion(...$args) { return self::invoke('App.Region', $args); }
-    public static function appRegisterURLScheme(...$args) { return self::invoke('App.RegisterURLScheme', $args); }
+    public static function appRegisterUrlScheme(...$args) { return self::invoke('App.RegisterURLScheme', $args); }
     public static function appRestoredState(...$args) { return self::invoke('App.RestoredState', $args); }
     public static function appSetActivationPolicy(...$args) { return self::invoke('App.SetActivationPolicy', $args); }
     public static function appSetBadgeCount(...$args) { return self::invoke('App.SetBadgeCount', $args); }
@@ -54,7 +54,7 @@ final class MyGoBind {
     public static function appSetVersion(...$args) { return self::invoke('App.SetVersion', $args); }
     public static function appShow(...$args) { return self::invoke('App.Show', $args); }
     public static function appShowAboutPanel(...$args) { return self::invoke('App.ShowAboutPanel', $args); }
-    public static function appUnregisterURLScheme(...$args) { return self::invoke('App.UnregisterURLScheme', $args); }
+    public static function appUnregisterUrlScheme(...$args) { return self::invoke('App.UnregisterURLScheme', $args); }
     public static function appVersion(...$args) { return self::invoke('App.Version', $args); }
     public static function appWasOpenedAtLogin(...$args) { return self::invoke('App.WasOpenedAtLogin', $args); }
     public static function args(...$args) { return self::invoke('Args', $args); }
@@ -65,10 +65,10 @@ final class MyGoBind {
     public static function clipboardOnChanged(...$args) { return self::invoke('Clipboard.OnChanged', $args, true); }
     public static function clipboardReadFiles(...$args) { return self::invoke('Clipboard.ReadFiles', $args); }
     public static function clipboardReadFormat(...$args) { return self::invoke('Clipboard.ReadFormat', $args); }
-    public static function clipboardReadHTML(...$args) { return self::invoke('Clipboard.ReadHTML', $args); }
+    public static function clipboardReadHtml(...$args) { return self::invoke('Clipboard.ReadHTML', $args); }
     public static function clipboardReadImage(...$args) { return self::invoke('Clipboard.ReadImage', $args); }
     public static function clipboardReadText(...$args) { return self::invoke('Clipboard.ReadText', $args); }
-    public static function clipboardWriteHTML(...$args) { return self::invoke('Clipboard.WriteHTML', $args); }
+    public static function clipboardWriteHtml(...$args) { return self::invoke('Clipboard.WriteHTML', $args); }
     public static function clipboardWriteImage(...$args) { return self::invoke('Clipboard.WriteImage', $args); }
     public static function clipboardWriteText(...$args) { return self::invoke('Clipboard.WriteText', $args); }
     public static function dialogError(...$args) { return self::invoke('Dialog.Error', $args); }
@@ -92,7 +92,7 @@ final class MyGoBind {
     public static function pageCloseDevTools(...$args) { return self::invoke('Page.CloseDevTools', $args); }
     public static function pageEval(...$args) { return self::invoke('Page.Eval', $args); }
     public static function pageFindInPage(...$args) { return self::invoke('Page.FindInPage', $args); }
-    public static function pageGPUProcessID(...$args) { return self::invoke('Page.GPUProcessID', $args); }
+    public static function pageGpuProcessId(...$args) { return self::invoke('Page.GPUProcessID', $args); }
     public static function pageGoBack(...$args) { return self::invoke('Page.GoBack', $args); }
     public static function pageGoForward(...$args) { return self::invoke('Page.GoForward', $args); }
     public static function pageIsAudible(...$args) { return self::invoke('Page.IsAudible', $args); }
@@ -101,14 +101,14 @@ final class MyGoBind {
     public static function pageIsLoading(...$args) { return self::invoke('Page.IsLoading', $args); }
     public static function pageIsPictureInPictureActive(...$args) { return self::invoke('Page.IsPictureInPictureActive', $args); }
     public static function pageLoadFile(...$args) { return self::invoke('Page.LoadFile', $args); }
-    public static function pageLoadHTML(...$args) { return self::invoke('Page.LoadHTML', $args); }
-    public static function pageLoadURL(...$args) { return self::invoke('Page.LoadURL', $args); }
-    public static function pageOnDOMReady(...$args) { return self::invoke('Page.OnDOMReady', $args, true); }
+    public static function pageLoadHtml(...$args) { return self::invoke('Page.LoadHTML', $args); }
+    public static function pageLoadUrl(...$args) { return self::invoke('Page.LoadURL', $args); }
+    public static function pageOnDomReady(...$args) { return self::invoke('Page.OnDOMReady', $args, true); }
     public static function pageOnDidFinishLoad(...$args) { return self::invoke('Page.OnDidFinishLoad', $args, true); }
     public static function pageOpenDevTools(...$args) { return self::invoke('Page.OpenDevTools', $args); }
     public static function pagePrint(...$args) { return self::invoke('Page.Print', $args); }
-    public static function pagePrintToPDF(...$args) { return self::invoke('Page.PrintToPDF', $args); }
-    public static function pageProcessID(...$args) { return self::invoke('Page.ProcessID', $args); }
+    public static function pagePrintToPdf(...$args) { return self::invoke('Page.PrintToPDF', $args); }
+    public static function pageProcessId(...$args) { return self::invoke('Page.ProcessID', $args); }
     public static function pageReload(...$args) { return self::invoke('Page.Reload', $args); }
     public static function pageReloadIgnoringCache(...$args) { return self::invoke('Page.ReloadIgnoringCache', $args); }
     public static function pageSessionState(...$args) { return self::invoke('Page.SessionState', $args); }
@@ -121,7 +121,7 @@ final class MyGoBind {
     public static function pageThemeColor(...$args) { return self::invoke('Page.ThemeColor', $args); }
     public static function pageToggleDevTools(...$args) { return self::invoke('Page.ToggleDevTools', $args); }
     public static function pageTogglePictureInPicture(...$args) { return self::invoke('Page.TogglePictureInPicture', $args); }
-    public static function pageURL(...$args) { return self::invoke('Page.URL', $args); }
+    public static function pageUrl(...$args) { return self::invoke('Page.URL', $args); }
     public static function pageUserAgent(...$args) { return self::invoke('Page.UserAgent', $args); }
     public static function pageWindow(...$args) { return self::invoke('Page.Window', $args); }
     public static function pageZoomFactor(...$args) { return self::invoke('Page.ZoomFactor', $args); }
@@ -146,7 +146,7 @@ final class MyGoBind {
     public static function themeIsDark(...$args) { return self::invoke('Theme.IsDark', $args); }
     public static function themeOnUpdated(...$args) { return self::invoke('Theme.OnUpdated', $args, true); }
     public static function themePreferences(...$args) { return self::invoke('Theme.Preferences', $args); }
-    public static function themeSetGTKCSS(...$args) { return self::invoke('Theme.SetGTKCSS', $args); }
+    public static function themeSetGtkcss(...$args) { return self::invoke('Theme.SetGTKCSS', $args); }
     public static function themeSetSource(...$args) { return self::invoke('Theme.SetSource', $args); }
     public static function themeSource(...$args) { return self::invoke('Theme.Source', $args); }
     public static function themeWindowButtons(...$args) { return self::invoke('Theme.WindowButtons', $args); }
@@ -164,7 +164,7 @@ final class MyGoBind {
     public static function windowFocus(...$args) { return self::invoke('Window.Focus', $args); }
     public static function windowHasShadow(...$args) { return self::invoke('Window.HasShadow', $args); }
     public static function windowHide(...$args) { return self::invoke('Window.Hide', $args); }
-    public static function windowID(...$args) { return self::invoke('Window.ID', $args); }
+    public static function windowId(...$args) { return self::invoke('Window.ID', $args); }
     public static function windowIgnoresMouseEvents(...$args) { return self::invoke('Window.IgnoresMouseEvents', $args); }
     public static function windowInvalidate(...$args) { return self::invoke('Window.Invalidate', $args); }
     public static function windowIsAlwaysOnTop(...$args) { return self::invoke('Window.IsAlwaysOnTop', $args); }

@@ -15,23 +15,33 @@ bin/mygobind build --allow NewWindow,Page.LoadHTML -o bin/hello examples/hello.p
 ```
 
 ```python
-import mygobind
+import mygobind as mygo
 
-window = mygobind.new_window({"Title": "Python", "Width": 500, "Height": 320})
-mygobind.page_load_html(window, "<h1>Hello from Python</h1>", "")
+window = mygo.new_window({"title": "Python", "width": 500, "height": 320})
+mygo.page_load_html(window, "<h1>Hello from Python</h1>")
 ```
 
 | Example | Runtime | Generated library |
 | --- | --- | --- |
 | [Perl](examples/hello.pl) | [go-perl](https://github.com/goccy/go-perl) | [MyGoBind.pm](bindings/MyGoBind.pm) |
 | [JavaScript](examples/hello.js) | [go-spidermonkey](https://github.com/goccy/go-spidermonkey) | [mygobind.js](bindings/mygobind.js) |
-| [TypeScript](examples/hello.ts) | esbuild and SpiderMonkey | [mygobind.d.ts](bindings/mygobind.d.ts) |
+| [TypeScript](examples/hello.ts) | esbuild and SpiderMonkey | [index.d.ts](bindings/index.d.ts) |
 | [Python](examples/hello.py) | [go-python](https://github.com/goccy/go-python) | [mygobind.py](bindings/mygobind.py) |
 | [PHP](examples/hello.php) | [go-php](https://github.com/syumai/go-php) | [MyGoBind.php](bindings/MyGoBind.php) |
 
 `mygobind build [--allow Method,Method] [-o output] script.{pl,js,ts,py,php}` works outside the checkout. It runs Go in a temporary module using the embedded go.mod and go.sum. The first build needs access to Go modules. The script is evaluated at app startup. TypeScript is transpiled with esbuild. Run tsc separately for type checking. Other languages are parsed at app startup. Adjacent files and dependencies are not bundled.
 
 The host owns the app loop and loads the bindings before your script. Use the integer returned by newWindow as the first argument to Window and Page methods. Closing the last window normally quits. Call appQuit explicitly for tools without a window. See [values and events](website/content/events.md) and the [generated reference](website/content/api.md).
+
+## JavaScript and TypeScript
+
+Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.1).
+
+```sh
+npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.1/mygobind-0.1.0-experimental.1.tgz
+```
+
+The package needs the desktop host at runtime. See [examples for all five languages](https://mygobind.syumai.dev/languages).
 
 ## Permissions and distribution
 

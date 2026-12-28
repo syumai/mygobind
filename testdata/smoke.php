@@ -1,7 +1,8 @@
 <?php
-$w = MyGoBind::newWindow(["Title" => "PHP", "Hidden" => true]);
-MyGoBind::pageOnDidFinishLoad($w, function () use ($w) {
-    if (MyGoBind::pageEval($w, "document.body.textContent") !== "Hello") throw new Exception("unexpected page");
-    MyGoBind::appQuit();
+use MyGoBind as MyGo;
+$w = MyGo::newWindow(["Title" => "PHP", "Hidden" => true]);
+MyGo::pageOnDidFinishLoad($w, function () use ($w) {
+    if (MyGo::pageEval($w, "document.body.textContent") !== "Hello") throw new Exception("unexpected page");
+    MyGo::appQuit();
 });
-MyGoBind::pageLoadHTML($w, "<body>Hello</body>", "");
+MyGo::pageLoadHtml($w, "<body>Hello</body>");

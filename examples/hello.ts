@@ -1,4 +1,4 @@
-/// <reference path="../bindings/mygobind.d.ts" />
-const options: mygobind.WindowOptions = {Title: "TypeScript", Width: 500, Height: 320};
-const win: number = mygobind.newWindow(options);
-mygobind.pageLoadHTML(win, "<h1>Hello from TypeScript</h1>", "");
+import mygo from "mygobind";
+const options: mygo.WindowOptions = {title: "TypeScript", width: 500, height: 320};
+const win: number = mygo.newWindow(options);
+mygo.pageLoadHtml(win, "<h1>Hello from TypeScript</h1>");

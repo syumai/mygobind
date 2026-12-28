@@ -14,20 +14,22 @@ A native call can trigger a new event. The host queues callbacks and runs them o
 Build this example with `--allow NewWindow,Page.LoadHTML,Page.OnDidFinishLoad,Page.Eval,Window.SetTitle`.
 
 ```js
-const win = mygobind.newWindow({Title: "Loading", Width: 580, Height: 360});
-const subscription = mygobind.pageOnDidFinishLoad(win, () => {
-  const heading = mygobind.pageEval(win, "document.querySelector('h1').textContent");
-  mygobind.windowSetTitle(win, heading);
-  mygobind.off(subscription);
+import mygo from "mygobind";
+
+const win = mygo.newWindow({Title: "Loading", Width: 580, Height: 360});
+const subscription = mygo.pageOnDidFinishLoad(win, () => {
+  const heading = mygo.pageEval(win, "document.querySelector('h1').textContent");
+  mygo.windowSetTitle(win, heading);
+  mygo.off(subscription);
 });
-mygobind.pageLoadHTML(win, "<h1>Ready</h1>", "");
+mygo.pageLoadHtml(win, "<h1>Ready</h1>", "");
 ```
 
 Only zero-argument notifications are supported. Each registration returns an integer. Pass it to `off` when you no longer need the callback. Registering a handler for the last window closing takes over the normal quit behavior. Call `appQuit()` explicitly in that case, or in a tool that never opens a window.
 
 ## Calling conventions
 
-- Options use the exported Go field names, such as `Title`, `Width` and `Hidden`. Omit unused fields. Use [WindowOptions](https://pkg.go.dev/github.com/egoist/mygo@v0.11.1#WindowOptions) for field descriptions. Only JSON-compatible fields work. Omit native pointers such as `Parent`, function fields and service objects.
+- Option keys are case-insensitive. For example, `title`, `width` and `hidden` match MyGo fields `Title`, `Width` and `Hidden`. Omit unused fields. Use [WindowOptions](https://pkg.go.dev/github.com/egoist/mygo@v0.11.1#WindowOptions) for field descriptions. Only JSON-compatible fields work. Omit native pointers such as `Parent`, function fields and service objects.
 - Arguments cross the bridge as JSON. Byte slices use Base64. JavaScript numbers have limited precision for large integers.
 - A single return value is unwrapped. Multiple values, such as width and height from `windowSize`, become an array. A Go error raises a guest exception. Uncaught errors terminate the app with a nonzero status.
 - `args()` gives the executable's command-line arguments, excluding its name.
@@ -37,14 +39,14 @@ Only zero-argument notifications are supported. Each registration returns an int
 Build this example with `--allow Dialog.Message,Clipboard.WriteText`.
 
 ```python
-import mygobind
+import mygobind as mygo
 
-result = mygobind.dialog_message({
+result = mygo.dialog_message({
     "Title": "Clipboard",
     "Message": "Copy a greeting?",
     "Buttons": ["Copy", "Cancel"],
 })
 if result["Button"] == 0:
-    mygobind.clipboard_write_text("Hello from Python")
-mygobind.app_quit()
+    mygo.clipboard_write_text("Hello from Python")
+mygo.app_quit()
 ```

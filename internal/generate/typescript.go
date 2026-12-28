@@ -60,6 +60,9 @@ func (ts *typeScript) value(t reflect.Type) string {
 			}
 			if key == "" {
 				key = f.Name
+				if strings.HasSuffix(name, "Options") && lowerCamel(key) != key {
+					fmt.Fprintf(&fields, "    %q?: %s;\n", lowerCamel(key), ts.value(f.Type))
+				}
 			}
 			fmt.Fprintf(&fields, "    %q?: %s;\n", key, ts.value(f.Type))
 		}
@@ -81,6 +84,15 @@ func (ts *typeScript) method(key, name string, m host.Method) {
 			}
 			if m.Event && i == t.NumIn()-1 {
 				label = "callback"
+			}
+			if key == "NewWindow" {
+				label = "options"
+			}
+			if key == "Page.LoadHTML" && i == 1 {
+				label = "html"
+			}
+			if key == "Page.LoadHTML" && i == 2 {
+				label = "baseURL?"
 			}
 			args = append(args, label+": "+ts.value(t.In(i)))
 		}

@@ -1,0 +1,12 @@
+{
+  "name": "mygobind",
+  "version": "0.1.0-experimental.1",
+  "description": "Experimental MyGo desktop bindings for JavaScript and TypeScript",
+  "type": "module",
+  "exports": { ".": { "types": "./index.d.ts", "import": "./index.js" } },
+  "types": "./index.d.ts",
+  "files": ["index.js", "index.d.ts"],
+  "license": "MIT",
+  "homepage": "https://mygobind.syumai.dev",
+  "repository": { "type": "git", "url": "git+https://github.com/syumai/mygobind.git", "directory": "bindings" }
+}
