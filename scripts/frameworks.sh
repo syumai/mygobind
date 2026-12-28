@@ -12,11 +12,11 @@ fetch_example() {
 }
 if [ "$#" -eq 0 ]; then set -- hono; fi
 for app do
-  sample=examples/frameworks/$app
+  sample=examples/$app
   dir=$work/$app
   case "$app" in
     hono)
-      (cd "$sample" && npm ci && npx hono routes app.ts && npx hono batch requests.jsonl app.ts --compact)
+      (cd "$sample" && npm ci && npx hono routes web/app.ts && npx hono batch requests.jsonl web/app.ts --compact)
       dir=$sample ;;
     rails|laravel)
       mkdir -p "$dir/web"
@@ -28,6 +28,7 @@ for app do
         fi
         base=${RAILS_ROOT:-$work/go-ruby-examples/app}
         for name in rails rails_gems rails_support vendor; do cp -R "$base/$name" "$dir/web/"; done
+        cp -R "$sample/web/." "$dir/web/rails/"
       else
         if [ -z "${LARAVEL_ROOT:-}" ]; then
           fetch_example go-php-examples f0ff7fab8a4aa1ce611e07ee23a845908c43cffe
@@ -39,9 +40,9 @@ for app do
         find "$dir/web/vendor" -type f -name ".env.*" -delete
         mkdir -p "$dir/web/storage/framework/views"
         touch "$dir/web/storage/framework/views/.keep"
+        cp -R "$sample/web/." "$dir/web/"
       fi
-      cp -R "$sample/web/." "$dir/web/"
-      cp -R examples/frameworks/shared "$dir/web/" ;;
+      cp -R examples/shared "$dir/web/" ;;
     *) exit 2 ;;
   esac
   bin/mygobind build -o "bin/$app" "$dir"

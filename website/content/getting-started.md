@@ -41,7 +41,7 @@ Build and start the app on macOS.
 ./notes
 ```
 
-Closing the last window normally quits the app. This example keeps edits in the page until the window closes. See [language examples](/languages) for the other runtimes.
+Closing the last window normally quits the app. This example keeps edits in the page until the window closes. See [Build and run examples](/examples) for all six runtimes and the three desktop web apps.
 
 ## Command line
 

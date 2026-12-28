@@ -5,6 +5,8 @@ description: Use a short local name for the same desktop APIs in six languages.
 
 The distribution name is **mygobind**. Each example opens a window and loads HTML. The optional base URL defaults to an empty string. No extra permissions are needed for these examples.
 
+Run the commands from the repository root with `mygobind` on your PATH. To build the CLI locally or try all six scripts, see [Build and run examples](/examples).
+
 ## JavaScript and TypeScript
 
 Both use the same ES module and [SpiderMonkey runtime](https://github.com/goccy/go-spidermonkey). The CLI resolves `mygobind` internally. Install the [package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.5) for editor completions and TypeScript declarations in your own project.
@@ -26,7 +28,8 @@ mygo.pageLoadHtml(win, "<h1>Hello from SpiderMonkey</h1>");
 ```
 
 ```sh
-mygobind build -o hello-js examples/hello.js
+mygobind build -o hello-js examples/hello/hello.js
+./hello-js
 ```
 
 ### TypeScript
@@ -41,7 +44,8 @@ mygo.pageLoadHtml(win, "<h1>Hello from TypeScript</h1>");
 ```
 
 ```sh
-mygobind build -o hello-ts examples/hello.ts
+mygobind build -o hello-ts examples/hello/hello.ts
+./hello-ts
 ```
 
 ## Python
@@ -56,7 +60,8 @@ mygo.page_load_html(window, "<h1>Hello from Python</h1>")
 ```
 
 ```sh
-mygobind build -o hello-py examples/hello.py
+mygobind build -o hello-py examples/hello/hello.py
+./hello-py
 ```
 
 ## Perl
@@ -72,7 +77,8 @@ page_load_html($win, "<h1>Hello from Perl</h1>");
 ```
 
 ```sh
-mygobind build -o hello-pl examples/hello.pl
+mygobind build -o hello-pl examples/hello/hello.pl
+./hello-pl
 ```
 
 ## PHP
@@ -87,7 +93,8 @@ MyGo::pageLoadHtml($win, "<h1>Hello from PHP</h1>");
 ```
 
 ```sh
-mygobind build -o hello-php examples/hello.php
+mygobind build -o hello-php examples/hello/hello.php
+./hello-php
 ```
 
 ## Ruby
@@ -104,7 +111,8 @@ MyGo.page_load_html(window, "<h1>Hello from Ruby</h1>")
 ```
 
 ```sh
-mygobind build -o hello-ruby examples/hello.rb
+mygobind build -o hello-ruby examples/hello/hello.rb
+./hello-ruby
 ```
 
 Call desktop methods from the entry script or its event blocks. The adapter uses a Fiber to exchange JSON messages with the Go host. See [frameworks](/frameworks) for Rails.

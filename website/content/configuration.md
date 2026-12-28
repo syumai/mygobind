@@ -26,7 +26,7 @@ Save this next to `hello.ts`. The optional [schema](https://mygobind.syumai.dev/
 }
 ```
 
-Run `mygobind build` in that directory. On macOS, the executable is `dist/Hello`. The repository includes a [minimal example project](https://github.com/syumai/mygobind/tree/main/examples). Build it with `mygobind build examples`.
+Run `mygobind build` in that directory. On macOS, the executable is `dist/Hello`. The repository includes a [minimal example project](https://github.com/syumai/mygobind/tree/main/examples/hello). Build it with `mygobind build examples/hello`.
 
 | Field | Behavior |
 | --- | --- |

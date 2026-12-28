@@ -5,5 +5,5 @@ website/dist/
 website/.cloudflare/
 website/.wrangler/
 .DS_Store
-/examples/dist/
-/examples/frameworks/hono/node_modules/
+/examples/hono/node_modules/
+/examples/*/dist/

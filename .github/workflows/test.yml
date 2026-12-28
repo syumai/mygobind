@@ -41,7 +41,7 @@ jobs:
       - run: npm ci
         working-directory: website
       - run: website/node_modules/.bin/tsc -p tsconfig.json
-      - run: npm ci --prefix examples/frameworks/hono
-      - run: website/node_modules/.bin/tsc -p examples/frameworks/hono
+      - run: npm ci --prefix examples/hono
+      - run: website/node_modules/.bin/tsc -p examples/hono
       - run: npm run build
         working-directory: website

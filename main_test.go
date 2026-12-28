@@ -69,7 +69,7 @@ func TestBuildErrors(t *testing.T) {
 
 func TestInvalidPermissions(t *testing.T) {
 	for _, permission := range []string{"", "*", "Shell.*", "Clipboard.Read", "Args,", "Args\nApp.Quit"} {
-		err := run([]string{"build", "--allow", permission, "examples/hello.py"})
+		err := run([]string{"build", "--allow", permission, "examples/hello/hello.py"})
 		if err == nil || !strings.Contains(err.Error(), "unknown permission") {
 			t.Fatalf("permission %q: %v", permission, err)
 		}

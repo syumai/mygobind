@@ -1,6 +1,6 @@
 # mygobind
 
-**Experimental.** APIs and permissions may change. [Documentation](https://mygobind.syumai.dev) · [MIT license](LICENSE)
+**Experimental.** APIs and permissions may change. [Documentation](https://mygobind.syumai.dev) · [Examples and build instructions](examples/) · [MIT license](LICENSE)
 
 Build a desktop application from a single Perl, JavaScript, TypeScript, Python, Ruby or PHP script. The executable embeds one interpreter, a generated binding library and [MyGo](https://github.com/egoist/mygo). The target machine uses its system WebView.
 
@@ -10,7 +10,7 @@ With Go 1.27.5 or later, from this directory:
 
 ```sh
 go build -o bin/mygobind .
-bin/mygobind build -o bin/hello examples/hello.py
+bin/mygobind build -o bin/hello examples/hello/hello.py
 ./bin/hello
 ```
 
@@ -23,12 +23,12 @@ mygo.page_load_html(window, "<h1>Hello from Python</h1>")
 
 | Example | Runtime | Generated library |
 | --- | --- | --- |
-| [Perl](examples/hello.pl) | [go-perl](https://github.com/goccy/go-perl) | [MyGoBind.pm](bindings/MyGoBind.pm) |
-| [JavaScript](examples/hello.js) | [go-spidermonkey](https://github.com/goccy/go-spidermonkey) | [mygobind.js](bindings/mygobind.js) |
-| [TypeScript](examples/hello.ts) | esbuild and SpiderMonkey | [index.d.ts](bindings/index.d.ts) |
-| [Python](examples/hello.py) | [go-python](https://github.com/goccy/go-python) | [mygobind.py](bindings/mygobind.py) |
-| [Ruby](examples/hello.rb) | [go-ruby](https://github.com/syumai/go-ruby) | [mygobind.rb](bindings/mygobind.rb) |
-| [PHP](examples/hello.php) | [go-php](https://github.com/syumai/go-php) | [MyGoBind.php](bindings/MyGoBind.php) |
+| [Perl](examples/hello/hello.pl) | [go-perl](https://github.com/goccy/go-perl) | [MyGoBind.pm](bindings/MyGoBind.pm) |
+| [JavaScript](examples/hello/hello.js) | [go-spidermonkey](https://github.com/goccy/go-spidermonkey) | [mygobind.js](bindings/mygobind.js) |
+| [TypeScript](examples/hello/hello.ts) | esbuild and SpiderMonkey | [index.d.ts](bindings/index.d.ts) |
+| [Python](examples/hello/hello.py) | [go-python](https://github.com/goccy/go-python) | [mygobind.py](bindings/mygobind.py) |
+| [Ruby](examples/hello/hello.rb) | [go-ruby](https://github.com/syumai/go-ruby) | [mygobind.rb](bindings/mygobind.rb) |
+| [PHP](examples/hello/hello.php) | [go-php](https://github.com/syumai/go-php) | [MyGoBind.php](bindings/MyGoBind.php) |
 
 `mygobind build [--allow Method,Method] [-o output] script.{pl,js,ts,py,php,rb}` works outside the checkout. It runs Go in a temporary module using the embedded go.mod and go.sum. The first build needs access to Go modules. The script is evaluated at app startup. TypeScript is transpiled with esbuild. Run tsc separately for type checking. Other languages are parsed at app startup. JavaScript and TypeScript bundle local imports and installed modules. For other files, see the [framework guide](website/content/frameworks.md).
 
@@ -36,11 +36,11 @@ The host owns the app loop and loads the bindings before your script. Use the in
 
 ## Ruby and desktop web apps
 
-Build `examples/hello.rb` with `mygobind build -o hello-ruby examples/hello.rb`. The builder fetches the pinned go-ruby module. Export runtime notices with `mygobind notices rb`.
+Build `examples/hello/hello.rb` with `mygobind build -o hello-ruby examples/hello/hello.rb`. The builder fetches the pinned go-ruby module. Export runtime notices with `mygobind notices rb`.
 
-The [Fieldnotes example](examples/frameworks/hono) serves a multi-page Hono notebook at `app://localhost/`. Set `mygobind.webEntry` to a JS or TS module exporting your Hono app.
+The [Fieldnotes example](examples/hono) serves a multi-page Hono notebook at `app://localhost/`. Set `mygobind.webEntry` to a JS or TS module exporting your Hono app.
 
-[Stockroom](examples/frameworks/rails) uses Rails and Active Record for inventory management. [Wayfinder](examples/frameworks/laravel) uses Laravel and Eloquent for walking itineraries. Both use SQLite. All three apps update the native title, open the print panel and confirm deletion with a native dialog. Data resets on quit.
+[Stockroom](examples/rails) uses Rails and Active Record for inventory management. [Wayfinder](examples/laravel) uses Laravel and Eloquent for walking itineraries. Both use SQLite. All three apps update the native title, open the print panel and confirm deletion with a native dialog. Data resets on quit.
 
 Run `scripts/frameworks.sh rails hono laravel` to fetch the sample apps, build standalone executables and test their WebViews. See the [framework guide](website/content/frameworks.md) for prerequisites and test coverage.
 
@@ -56,7 +56,7 @@ The package needs the desktop host at runtime. See [examples for all six languag
 
 ## Permissions and distribution
 
-Run `mygobind build` in a directory containing `mygo.json` or `mygo.config.ts`. Both follow MyGo project conventions and add a mygobind section. For the included example, run `bin/mygobind build examples`.
+Run `mygobind build` in a directory containing `mygo.json` or `mygo.config.ts`. Both follow MyGo project conventions and add a mygobind section. For the included example, run `bin/mygobind build examples/hello` and launch `./examples/hello/dist/Hello`.
 
 ```json
 {

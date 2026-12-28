@@ -3,7 +3,9 @@ title: Rails, Hono and Laravel
 description: Bundle a web app, open a native window and test the rendered page.
 ---
 
-These [desktop examples](https://github.com/syumai/mygobind/tree/main/examples/frameworks) run framework code inside the executable. They need a system WebView. None starts a development server or requires a listening socket. Run the tests from the repository root with Go 1.27.5 or newer, Git, Python 3 and an active desktop session. The script downloads build dependencies and stores executables in bin/.
+These [desktop examples](https://github.com/syumai/mygobind/tree/main/examples) run framework code inside the executable. They need a system WebView. None starts a development server or requires a listening socket. Run the tests from the repository root with Go 1.27.5 or newer, Git, Python 3 and an active desktop session. The script downloads build dependencies and stores executables in bin/.
+
+See [Build and run examples](/examples) for a walkthrough of each app.
 
 ## Desktop features
 
@@ -11,9 +13,9 @@ The three apps use MyGo to set the window title from the current page, open the 
 
 | Example | Try it | Session storage |
 | --- | --- | --- |
-| [Stockroom](https://github.com/syumai/mygobind/tree/main/examples/frameworks/rails) | Edit a quantity and check the low-stock filter | Active Record and SQLite in the private Ruby filesystem |
-| [Wayfinder](https://github.com/syumai/mygobind/tree/main/examples/frameworks/laravel) | Plan a walk and filter by duration | Eloquent and SQLite in a private temporary directory |
-| [Fieldnotes](https://github.com/syumai/mygobind/tree/main/examples/frameworks/hono) | Write a note and search its contents | In-memory Hono worker |
+| [Stockroom](https://github.com/syumai/mygobind/tree/main/examples/rails) | Edit a quantity and check the low-stock filter | Active Record and SQLite in the private Ruby filesystem |
+| [Wayfinder](https://github.com/syumai/mygobind/tree/main/examples/laravel) | Plan a walk and filter by duration | Eloquent and SQLite in a private temporary directory |
+| [Fieldnotes](https://github.com/syumai/mygobind/tree/main/examples/hono) | Write a note and search its contents | In-memory Hono worker |
 
 **All three examples reset on quit.** The smoke tests create, read, update and delete sample records through the WebView. They check the native title and render a PDF in memory instead of opening the print panel. Test mode automatically accepts deletion for its own sample data. Run without `--smoke` for interactive dialogs.
 
@@ -32,7 +34,7 @@ The script checks eight requests with Hono CLI and launches a hidden WebView. Th
 
 ### Bring your own Hono app
 
-Use a JS or TS module with a default export implementing `fetch(request)`. The [example](https://github.com/syumai/mygobind/tree/main/examples/frameworks/hono) uses a Hono instance. Install Hono with `npm install hono` and save the following files together.
+Use a JS or TS module with a default export implementing `fetch(request)`. The [example](https://github.com/syumai/mygobind/tree/main/examples/hono) uses a Hono instance. Install Hono with `npm install hono` and save the following files together.
 
 **mygo.json**
 
@@ -103,7 +105,7 @@ The builder does not install gems. Applications requiring arbitrary native exten
 
 ### Laravel
 
-Install Composer 2 and PHP 8.6 on the build machine. The test script fetches [Tokyo on foot](https://github.com/syumai/go-php-examples/tree/f0ff7fab8a4aa1ce611e07ee23a845908c43cffe/laravel) and installs production dependencies from composer.lock. Set `LARAVEL_ROOT` to reuse an installed sample. Include the installed vendor directory, application files and public/index.php. The handler sends requests to the PHP front controller. Wayfinder adds an Eloquent model, input validation, a Blade interface and a SQLite database. Create a walk, enter its itinerary, then change its duration. The dashboard recalculates the total for the selected time range. Open a walk to print the itinerary.
+Install Composer 2 and PHP 8.5 or 8.6 on the build machine. The test script fetches [Tokyo on foot](https://github.com/syumai/go-php-examples/tree/f0ff7fab8a4aa1ce611e07ee23a845908c43cffe/laravel) and installs production dependencies from composer.lock. Set `LARAVEL_ROOT` to reuse an installed sample. Include the installed vendor directory, application files and public/index.php. The handler sends requests to the PHP front controller. Wayfinder adds an Eloquent model, input validation, a Blade interface and a SQLite database. Create a walk, enter its itinerary, then change its duration. The dashboard recalculates the total for the selected time range. Open a walk to print the itinerary.
 
 ```sh
 scripts/frameworks.sh laravel

@@ -6,5 +6,5 @@
     "moduleResolution": "bundler",
     "paths": { "mygobind": ["./bindings/index.d.ts"] }
   },
-  "include": ["examples/*.ts", "testdata/*.ts"]
+  "include": ["examples/hello/*.ts", "testdata/*.ts"]
 }
