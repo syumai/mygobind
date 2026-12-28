@@ -6,9 +6,11 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 
 	"github.com/egoist/mygo"
+	"github.com/syumai/mygobind/internal/policy"
 )
 
 type Method struct {
@@ -77,18 +79,15 @@ func data(t reflect.Type) bool {
 }
 
 type Bridge struct {
-	methods   map[string]Method
-	allowed   map[string]bool
-	emit      func(int)
-	listeners map[int]func()
+	methods     map[string]Method
+	grants      []string
+	permissions policy.Permissions
+	emit        func(int)
+	listeners   map[int]func()
 }
 
-func New(emit func(int), grants ...string) *Bridge {
-	allowed := map[string]bool{"App.Quit": true}
-	for _, key := range grants {
-		allowed[key] = true
-	}
-	return &Bridge{methods: Methods(), allowed: allowed, emit: emit, listeners: make(map[int]func())}
+func New(emit func(int), p policy.Permissions, grants ...string) *Bridge {
+	return &Bridge{methods: Methods(), permissions: p, grants: grants, emit: emit, listeners: make(map[int]func())}
 }
 
 func (b *Bridge) Call(request string) (response string, err error) {
@@ -124,8 +123,8 @@ func (b *Bridge) Call(request string) (response string, err error) {
 	}
 	// Check the raw host request before decoding arguments or invoking MyGo.
 	// Generated wrappers are conveniences. Guests can call the bridge directly.
-	if !b.allowed[req.Name] {
-		return "", fmt.Errorf("permission denied (build with --allow %s)", req.Name)
+	if !b.permissions.AllowsMethod(req.Name) && !slices.Contains(b.grants, req.Name) {
+		return "", fmt.Errorf("permission denied by mygobind.permissions")
 	}
 	if req.Name == "Page.LoadHTML" && len(req.Args) == 2 {
 		req.Args = append(req.Args, json.RawMessage(`""`))

@@ -3,12 +3,12 @@ title: API reference
 description: Generated from the MyGo methods available to scripts.
 ---
 
-Use the first column with Python (`mygo.`) or Perl (import by name). Use the second with JavaScript and TypeScript (`mygo.`) or PHP (`MyGo::`). See [language examples](/languages) for imports. Window and Page methods take a numeric window ID first. The final function parameter of event methods is a callback. See [Values and events](/events). Pass the exact permission name to `--allow`. Only `App.Quit` and `Off` are available by default. See [Permissions](/permissions).
+Use the first column with Python (`mygo.`) or Perl (import by name). Use the second with JavaScript and TypeScript (`mygo.`) or PHP (`MyGo::`). See [language examples](/languages) for imports. Window and Page methods take a numeric window ID first. The final function parameter of event methods is a callback. See [Values and events](/events). Clipboard and Shell calls require explicit permission. Other MyGo methods are available by default. See [Permissions](/permissions).
 
 
 ## App
 
-| Python / Perl | JS / TS / PHP | Permission | Go signature |
+| Python / Perl | JS / TS / PHP | Go method | Go signature |
 |---|---|---|---|
 | `app_activation_policy` | `appActivationPolicy` | `App.ActivationPolicy` | `func() mygo.ActivationPolicy` |
 | `app_add_recent_document` | `appAddRecentDocument` | `App.AddRecentDocument` | `func(string) error` |
@@ -54,13 +54,13 @@ Use the first column with Python (`mygo.`) or Perl (import by name). Use the sec
 
 ## Args
 
-| Python / Perl | JS / TS / PHP | Permission | Go signature |
+| Python / Perl | JS / TS / PHP | Go method | Go signature |
 |---|---|---|---|
 | `args` | `args` | `Args` | `func() []string` |
 
 ## Clipboard
 
-| Python / Perl | JS / TS / PHP | Permission | Go signature |
+| Python / Perl | JS / TS / PHP | Go method | Go signature |
 |---|---|---|---|
 | `clipboard_available_formats` | `clipboardAvailableFormats` | `Clipboard.AvailableFormats` | `func() []string` |
 | `clipboard_clear` | `clipboardClear` | `Clipboard.Clear` | `func()` |
@@ -78,7 +78,7 @@ Use the first column with Python (`mygo.`) or Perl (import by name). Use the sec
 
 ## Dialog
 
-| Python / Perl | JS / TS / PHP | Permission | Go signature |
+| Python / Perl | JS / TS / PHP | Go method | Go signature |
 |---|---|---|---|
 | `dialog_error` | `dialogError` | `Dialog.Error` | `func(string, string)` |
 | `dialog_message` | `dialogMessage` | `Dialog.Message` | `func(mygo.MessageOptions) (mygo.MessageResult, error)` |
@@ -88,7 +88,7 @@ Use the first column with Python (`mygo.`) or Perl (import by name). Use the sec
 
 ## Dock
 
-| Python / Perl | JS / TS / PHP | Permission | Go signature |
+| Python / Perl | JS / TS / PHP | Go method | Go signature |
 |---|---|---|---|
 | `dock_badge` | `dockBadge` | `Dock.Badge` | `func() string` |
 | `dock_bounce` | `dockBounce` | `Dock.Bounce` | `func(bool) int` |
@@ -100,25 +100,25 @@ Use the first column with Python (`mygo.`) or Perl (import by name). Use the sec
 
 ## FocusedWindow
 
-| Python / Perl | JS / TS / PHP | Permission | Go signature |
+| Python / Perl | JS / TS / PHP | Go method | Go signature |
 |---|---|---|---|
 | `focused_window` | `focusedWindow` | `FocusedWindow` | `func() *mygo.Window` |
 
 ## NewWindow
 
-| Python / Perl | JS / TS / PHP | Permission | Go signature |
+| Python / Perl | JS / TS / PHP | Go method | Go signature |
 |---|---|---|---|
 | `new_window` | `newWindow` | `NewWindow` | `func(mygo.WindowOptions) *mygo.Window` |
 
 ## Off
 
-| Python / Perl | JS / TS / PHP | Permission | Go signature |
+| Python / Perl | JS / TS / PHP | Go method | Go signature |
 |---|---|---|---|
 | `off` | `off` | `Off` | `func(int)` |
 
 ## Page
 
-| Python / Perl | JS / TS / PHP | Permission | Go signature |
+| Python / Perl | JS / TS / PHP | Go method | Go signature |
 |---|---|---|---|
 | `page_can_go_back` | `pageCanGoBack` | `Page.CanGoBack` | `func(*mygo.Page) bool` |
 | `page_can_go_forward` | `pageCanGoForward` | `Page.CanGoForward` | `func(*mygo.Page) bool` |
@@ -162,7 +162,7 @@ Use the first column with Python (`mygo.`) or Perl (import by name). Use the sec
 
 ## Screen
 
-| Python / Perl | JS / TS / PHP | Permission | Go signature |
+| Python / Perl | JS / TS / PHP | Go method | Go signature |
 |---|---|---|---|
 | `screen_cursor_screen_point` | `screenCursorScreenPoint` | `Screen.CursorScreenPoint` | `func() mygo.Point` |
 | `screen_display_matching` | `screenDisplayMatching` | `Screen.DisplayMatching` | `func(mygo.Rectangle) mygo.Display` |
@@ -173,7 +173,7 @@ Use the first column with Python (`mygo.`) or Perl (import by name). Use the sec
 
 ## Shell
 
-| Python / Perl | JS / TS / PHP | Permission | Go signature |
+| Python / Perl | JS / TS / PHP | Go method | Go signature |
 |---|---|---|---|
 | `shell_beep` | `shellBeep` | `Shell.Beep` | `func()` |
 | `shell_default_app` | `shellDefaultApp` | `Shell.DefaultApp` | `func(string) (mygo.InstalledApp, error)` |
@@ -190,7 +190,7 @@ Use the first column with Python (`mygo.`) or Perl (import by name). Use the sec
 
 ## Theme
 
-| Python / Perl | JS / TS / PHP | Permission | Go signature |
+| Python / Perl | JS / TS / PHP | Go method | Go signature |
 |---|---|---|---|
 | `theme_is_dark` | `themeIsDark` | `Theme.IsDark` | `func() bool` |
 | `theme_on_updated` | `themeOnUpdated` | `Theme.OnUpdated` | `func(func()) func()` |
@@ -202,7 +202,7 @@ Use the first column with Python (`mygo.`) or Perl (import by name). Use the sec
 
 ## Window
 
-| Python / Perl | JS / TS / PHP | Permission | Go signature |
+| Python / Perl | JS / TS / PHP | Go method | Go signature |
 |---|---|---|---|
 | `window_blur` | `windowBlur` | `Window.Blur` | `func(*mygo.Window)` |
 | `window_bounds` | `windowBounds` | `Window.Bounds` | `func(*mygo.Window) mygo.Rectangle` |

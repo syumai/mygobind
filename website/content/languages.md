@@ -3,17 +3,17 @@ title: Language examples
 description: Use a short local name for the same desktop APIs in five languages.
 ---
 
-The distribution name is **mygobind**. Each example opens a window and loads HTML. The optional base URL defaults to an empty string. The permission names are always the original Go names, even when local spelling differs.
+The distribution name is **mygobind**. Each example opens a window and loads HTML. The optional base URL defaults to an empty string. No extra permissions are needed for these examples.
 
 ## JavaScript and TypeScript
 
-Both use the same ES module and [SpiderMonkey runtime](https://github.com/goccy/go-spidermonkey). The CLI resolves `mygobind` internally. Install the [package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.1) for editor completions and TypeScript declarations in your own project.
+Both use the same ES module and [SpiderMonkey runtime](https://github.com/goccy/go-spidermonkey). The CLI resolves `mygobind` internally. Install the [package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.2) for editor completions and TypeScript declarations in your own project.
 
 ```sh
-npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.1/mygobind-0.1.0-experimental.1.tgz
+npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.2/mygobind-0.1.0-experimental.2.tgz
 ```
 
-The module requires the desktop host. Browser APIs such as `document` live inside the WebView. The builder accepts a single file and only resolves imports from `mygobind`. Both the default import and [named imports](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import) are supported. For example, `import { newWindow, pageLoadHtml } from "mygobind"` lets you call those functions directly.
+The module requires the desktop host. Browser APIs such as `document` live inside the WebView. The builder accepts a single file and resolves `mygobind` and supported `node:` built-ins through SpiderMonkey’s Node compatibility layer. See [runtime permissions](/permissions). Both the default import and [named imports](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import) are supported. For example, `import { newWindow, pageLoadHtml } from "mygobind"` lets you call those functions directly.
 
 ### JavaScript
 
@@ -26,7 +26,7 @@ mygo.pageLoadHtml(win, "<h1>Hello from SpiderMonkey</h1>");
 ```
 
 ```sh
-mygobind build --allow NewWindow,Page.LoadHTML -o hello-js examples/hello.js
+mygobind build -o hello-js examples/hello.js
 ```
 
 ### TypeScript
@@ -41,7 +41,7 @@ mygo.pageLoadHtml(win, "<h1>Hello from TypeScript</h1>");
 ```
 
 ```sh
-mygobind build --allow NewWindow,Page.LoadHTML -o hello-ts examples/hello.ts
+mygobind build -o hello-ts examples/hello.ts
 ```
 
 ## Python
@@ -56,7 +56,7 @@ mygo.page_load_html(window, "<h1>Hello from Python</h1>")
 ```
 
 ```sh
-mygobind build --allow NewWindow,Page.LoadHTML -o hello-py examples/hello.py
+mygobind build -o hello-py examples/hello.py
 ```
 
 ## Perl
@@ -72,7 +72,7 @@ page_load_html($win, "<h1>Hello from Perl</h1>");
 ```
 
 ```sh
-mygobind build --allow NewWindow,Page.LoadHTML -o hello-pl examples/hello.pl
+mygobind build -o hello-pl examples/hello.pl
 ```
 
 ## PHP
@@ -87,5 +87,5 @@ MyGo::pageLoadHtml($win, "<h1>Hello from PHP</h1>");
 ```
 
 ```sh
-mygobind build --allow NewWindow,Page.LoadHTML -o hello-php examples/hello.php
+mygobind build -o hello-php examples/hello.php
 ```

@@ -11,6 +11,7 @@ import (
 	"github.com/syumai/mygobind/internal/engines/php"
 	"github.com/syumai/mygobind/internal/engines/python"
 	"github.com/syumai/mygobind/internal/host"
+	"github.com/syumai/mygobind/internal/policy"
 )
 
 func TestBindings(t *testing.T) {
@@ -25,13 +26,13 @@ func TestBindings(t *testing.T) {
 assert "MYGOBIND_PRIVATE_TEST" not in os.environ
 mygobind.app_on_memory_warning(lambda: mygobind.app_set_name("callback"))
 mygobind.app_set_name("Python")`},
-		{".js", js.Open, `if (typeof process !== "undefined") throw Error("host environment"); mygobind.appOnMemoryWarning(()=>mygobind.appSetName("callback")); mygobind.appSetName("JS");`},
+		{".js", js.Open, `if (process.env.MYGOBIND_PRIVATE_TEST !== undefined) throw Error("host environment"); mygobind.appOnMemoryWarning(()=>mygobind.appSetName("callback")); mygobind.appSetName("JS");`},
 		{".php", php.Open, `<?php if (getenv("MYGOBIND_PRIVATE_TEST") !== false) throw new Exception("host environment"); MyGoBind::appOnMemoryWarning(fn()=>MyGoBind::appSetName("callback")); MyGoBind::appSetName("PHP");`},
 	} {
 		t.Run(tc.ext, func(t *testing.T) {
-			b := host.New(func(int) {}, "App.OnMemoryWarning", "App.SetName")
+			b := host.New(func(int) {}, policy.Permissions{})
 			var calls []string
-			vm, err := tc.open(t.Context(), func(req string) (string, error) { calls = append(calls, req); return b.Call(req) })
+			vm, err := tc.open(t.Context(), policy.Permissions{}, func(req string) (string, error) { calls = append(calls, req); return b.Call(req) })
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -11,6 +11,7 @@ After changing the version in `go.mod`, run these commands from the repository r
 
 ```sh
 go mod tidy
+./scripts/notices.sh
 go generate ./...
 go test ./...
 ./smoke.sh

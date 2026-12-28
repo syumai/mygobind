@@ -6,13 +6,16 @@ import (
 	"sync"
 
 	"github.com/egoist/mygo"
+	"github.com/syumai/mygobind/internal/policy"
 )
 
 type Engine struct {
 	Eval  func(string) error
 	Close func()
+	Post  func(func() error)
+	Loop  func() error
 }
-type Factory func(context.Context, func(string) (string, error)) (*Engine, error)
+type Factory func(context.Context, policy.Permissions, func(string) (string, error)) (*Engine, error)
 
 // A native call may raise an event synchronously. Never wait for the
 // interpreter from the UI thread, even when more events are queued.
@@ -52,11 +55,19 @@ func (q *eventQueue) dispatch(ctx context.Context, vm *Engine) error {
 
 // Run keeps the main thread available for synchronous UI requests. Some
 // interpreters execute their Go callbacks on a separate goroutine.
-func Run(open Factory, library, source string, grants []string) error {
+func Run(open Factory, library, source string, p policy.Permissions, grants []string) error {
 	q := eventQueue{wake: make(chan struct{}, 1)}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	vm, err := open(ctx, New(q.push, grants...).Call)
+	var vm *Engine
+	emit := func(id int) {
+		if vm.Post == nil {
+			q.push(id)
+			return
+		}
+		vm.Post(func() error { return vm.Eval(fmt.Sprintf("_mygobind_dispatch(%d);", id)) })
+	}
+	vm, err := open(ctx, p, New(emit, p, grants...).Call)
 	if err != nil {
 		return err
 	}
@@ -71,7 +82,11 @@ func Run(open Factory, library, source string, grants []string) error {
 		go func() {
 			failure := vm.Eval(source)
 			if failure == nil {
-				failure = q.dispatch(ctx, vm)
+				if vm.Loop != nil {
+					failure = vm.Loop()
+				} else {
+					failure = q.dispatch(ctx, vm)
+				}
 			}
 			if ctx.Err() != nil {
 				failure = nil

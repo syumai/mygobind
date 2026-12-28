@@ -12,10 +12,12 @@ require (
 )
 
 require (
+	github.com/andybalholm/brotli v1.2.2 // indirect
 	github.com/ebitengine/purego v0.11.1 // indirect
 	github.com/goccy/perlwasm2go v0.3.2 // indirect
 	github.com/goccy/pythonwasm2go v0.4.0 // indirect
 	github.com/goccy/spidermonkeywasm2go v0.2.5 // indirect
+	golang.org/x/crypto v0.57.0 // indirect
 	golang.org/x/net v0.59.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/text v0.43.0 // indirect

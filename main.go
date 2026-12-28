@@ -3,6 +3,7 @@ package main
 
 import (
 	"embed"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -15,7 +16,7 @@ import (
 )
 
 //go:generate go run ./internal/generate
-//go:embed LICENSE notices/*.txt go.mod go.sum internal/host/*.go internal/engines/*/engine.go bindings/*
+//go:embed LICENSE notices/*.txt go.mod go.sum internal/host/*.go internal/policy/*.go internal/engines/*/engine.go bindings/*
 var files embed.FS
 
 //go:embed bindings/methods.txt
@@ -32,7 +33,7 @@ func main() {
 	}
 }
 
-const usage = "Experimental — usage: mygobind build [--allow Method,Method] [-o output] script.{pl,js,ts,py,php}\n       mygobind methods\n       mygobind notices {cli,pl,js,ts,py,php}"
+const usage = "Experimental — usage: mygobind build [--allow Method,Method] [-o output] [script | project-dir | --config file]\n       mygobind methods\n       mygobind notices {cli,pl,js,ts,py,php}"
 
 func run(args []string) error {
 	if len(args) == 2 && args[0] == "notices" {
@@ -67,12 +68,13 @@ func run(args []string) error {
 	}
 	f := flag.NewFlagSet("build", flag.ContinueOnError)
 	out := f.String("o", "", "output executable")
+	config := f.String("config", "", "project configuration (.json or .ts)")
 	var grants []string
 	f.Func("allow", "comma-separated MyGo methods (repeatable)", func(s string) error {
 		for _, name := range strings.Split(s, ",") {
 			name = strings.TrimSpace(name)
-			if name == "" || strings.ContainsAny(name, "\r\n") || !strings.Contains("\n"+methodList, "\n"+name+"\n") {
-				return fmt.Errorf("unknown permission %q (see mygobind methods)", name)
+			if err := validatePermission(name); err != nil {
+				return err
 			}
 			grants = append(grants, name)
 		}
@@ -85,10 +87,15 @@ func run(args []string) error {
 		}
 		return err
 	}
-	if f.NArg() != 1 {
+	if f.NArg() > 1 {
 		return fmt.Errorf("%s", usage)
 	}
-	input := f.Arg(0)
+	spec, err := resolveBuild(f.Arg(0), *config, *out, grants)
+	if err != nil {
+		return err
+	}
+	input := spec.input
+	*out = spec.output
 	ext := filepath.Ext(input)
 	l, ok := langs[strings.ToLower(ext)]
 	if !ok {
@@ -106,7 +113,7 @@ func run(args []string) error {
 	}
 	if *out == "" {
 		*out = strings.TrimSuffix(filepath.Base(input), ext)
-		if os.Getenv("GOOS") == "windows" || os.Getenv("GOOS") == "" && runtime.GOOS == "windows" {
+		if windowsTarget() {
 			*out += ".exe"
 		}
 	}
@@ -128,7 +135,7 @@ func run(args []string) error {
 		return err
 	}
 	defer os.RemoveAll(dir)
-	if err = prepare(dir, l, source, grants); err != nil {
+	if err = prepare(dir, l, source, spec); err != nil {
 		return err
 	}
 	cmd := exec.Command("go", "build", "-mod=readonly", "-trimpath", "-o", dest, ".")
@@ -138,8 +145,8 @@ func run(args []string) error {
 	cmd.Stderr = os.Stderr
 	return cmd.Run()
 }
-func prepare(dir string, l language, source []byte, grants []string) error {
-	for _, file := range []string{"go.mod", "go.sum", "internal/host/api.go", "internal/host/run.go", "internal/engines/" + l.engine + "/engine.go", "bindings/" + l.lib} {
+func prepare(dir string, l language, source []byte, spec buildSpec) error {
+	for _, file := range []string{"go.mod", "go.sum", "internal/policy/policy.go", "internal/policy/files.go", "internal/host/api.go", "internal/host/run.go", "internal/engines/" + l.engine + "/engine.go", "bindings/" + l.lib} {
 		data, err := files.ReadFile(file)
 		if err != nil {
 			return err
@@ -155,10 +162,17 @@ func prepare(dir string, l language, source []byte, grants []string) error {
 	if err := os.WriteFile(filepath.Join(dir, "script"), source, 0600); err != nil {
 		return err
 	}
+	permissions, err := json.Marshal(spec.permissions)
+	if err != nil {
+		return err
+	}
 	main := fmt.Sprintf(`package main
 import (
  _ "embed"
+ "encoding/json"
+ "github.com/syumai/mygobind/internal/policy"
  "log"
+ "github.com/egoist/mygo"
  "github.com/syumai/mygobind/internal/host"
  engine "github.com/syumai/mygobind/internal/engines/%s"
 )
@@ -167,9 +181,13 @@ var library string
 //go:embed script
 var source string
 func main(){
- if err:=host.Run(engine.Open,library,source,%#v);err!=nil{log.Fatal(err)}
+ if name:=%q;name!=""{mygo.App.SetName(name)}
+ if version:=%q;version!=""{mygo.App.SetVersion(version)}
+ var permissions policy.Permissions
+ if err:=json.Unmarshal([]byte(%q),&permissions);err!=nil{log.Fatal(err)}
+ if err:=host.Run(engine.Open,library,source,permissions,%#v);err!=nil{log.Fatal(err)}
 }
-`, l.engine, l.lib, grants)
+`, l.engine, l.lib, spec.name, spec.version, string(permissions), spec.grants)
 	return os.WriteFile(filepath.Join(dir, "main.go"), []byte(main), 0600)
 }
 
@@ -187,8 +205,11 @@ func compileJS(filename string, source []byte, ts bool) ([]byte, error) {
 	module := string(library)
 	plugin := api.Plugin{Name: "mygobind", Setup: func(build api.PluginBuild) {
 		build.OnResolve(api.OnResolveOptions{Filter: ".*"}, func(args api.OnResolveArgs) (api.OnResolveResult, error) {
+			if strings.HasPrefix(args.Path, "node:") {
+				return api.OnResolveResult{Path: args.Path, External: true}, nil
+			}
 			if args.Path != "mygobind" {
-				return api.OnResolveResult{}, fmt.Errorf("unsupported import %q (only mygobind is bundled)", args.Path)
+				return api.OnResolveResult{}, fmt.Errorf("unsupported import %q (use mygobind or a node: built-in)", args.Path)
 			}
 			return api.OnResolveResult{Path: args.Path, Namespace: "embedded"}, nil
 		})
@@ -201,4 +222,8 @@ func compileJS(filename string, source []byte, ts bool) ([]byte, error) {
 		return nil, fmt.Errorf("%s", strings.Join(api.FormatMessages(result.Errors, api.FormatMessagesOptions{Kind: api.ErrorMessage}), ""))
 	}
 	return result.OutputFiles[0].Contents, nil
+}
+
+func windowsTarget() bool {
+	return os.Getenv("GOOS") == "windows" || os.Getenv("GOOS") == "" && runtime.GOOS == "windows"
 }

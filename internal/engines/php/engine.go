@@ -3,16 +3,29 @@ package php
 import (
 	"context"
 	"fmt"
-	"os"
 	"strings"
 
 	rt "github.com/syumai/go-php"
 	"github.com/syumai/mygobind/internal/host"
+	"github.com/syumai/mygobind/internal/policy"
 )
 
-func Open(ctx context.Context, call func(string) (string, error)) (*host.Engine, error) {
-	vm, err := rt.New(rt.Config{})
+func Open(ctx context.Context, p policy.Permissions, call func(string) (string, error)) (*host.Engine, error) {
+	files, err := p.Files()
 	if err != nil {
+		return nil, err
+	}
+	cfg := rt.Config{Env: p.Environment(), Stdin: p.Input(), Stdout: p.Output(), Stderr: p.Errors()}
+	if files != nil {
+		if p.FS.Write {
+			cfg.Root = p.FS.Root
+		} else {
+			cfg.FS = files
+		}
+	}
+	vm, err := rt.New(cfg)
+	if err != nil {
+		files.Close()
 		return nil, err
 	}
 	err = vm.Bind("_mygobind_call", func(_ context.Context, args []rt.Value) (rt.Value, error) {
@@ -28,16 +41,17 @@ func Open(ctx context.Context, call func(string) (string, error)) (*host.Engine,
 	})
 	if err != nil {
 		vm.Close()
+		files.Close()
 		return nil, err
 	}
-	return &host.Engine{Close: func() { vm.Close() }, Eval: func(code string) error {
+	return &host.Engine{Close: func() { vm.Close(); files.Close() }, Eval: func(code string) error {
 		code = strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(code), "<?php"), "?>")
 		r, err := vm.Eval(ctx, code)
 		if err != nil {
 			return err
 		}
-		fmt.Print(r.Stdout)
-		fmt.Fprint(os.Stderr, r.Stderr)
+		fmt.Fprint(p.Output(), r.Stdout)
+		fmt.Fprint(p.Errors(), r.Stderr)
 		if r.Error != nil {
 			return r.Error
 		}

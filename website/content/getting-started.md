@@ -37,7 +37,7 @@ mygo.page_load_html(window, """
 Build and start the app on macOS.
 
 ```sh
-./mygobind build --allow NewWindow,Page.LoadHTML -o notes hello.py
+./mygobind build -o notes hello.py
 ./notes
 ```
 
@@ -46,10 +46,12 @@ Closing the last window normally quits the app. This example keeps edits in the 
 ## Command line
 
 ```text
+mygobind build [project-dir]
+mygobind build --config path/to/mygo.json
 mygobind build [--allow Method,Method] [-o output] script.{pl,js,ts,py,php}
 ```
 
-Only `App.Quit` and `Off` work by default. Read [permissions](/permissions) before granting access. The extension selects the runtime. Without `-o`, the output uses the input's base name in the current directory, plus `.exe` on Windows. The builder embeds a single source file. Inline HTML and CSS or load a URL. Local imports, package directories and adjacent assets are not automatically included.
+Use [project configuration](/configuration) to save the entry point, output directory and [permissions](/permissions). Clipboard and shell methods need an explicit grant. The extension selects the runtime. Without `-o`, the output uses the input's base name in the current directory, plus `.exe` on Windows. The builder embeds a single source file. Inline HTML and CSS or load a URL. Local imports, package directories and adjacent assets are not automatically included.
 
 ## Before distributing
 

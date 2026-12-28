@@ -1,4 +1,6 @@
 import mygobind as mygo
+import os
+assert os.getenv("MYGOBIND_SMOKE") == "yes", "missing environment permission"
 w = mygo.new_window({"Title": "Python", "Hidden": True})
 def loaded():
     assert mygo.page_eval(w, "document.body.textContent") == "Hello"

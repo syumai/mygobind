@@ -5,3 +5,4 @@ website/dist/
 website/.cloudflare/
 website/.wrangler/
 .DS_Store
+/examples/dist/

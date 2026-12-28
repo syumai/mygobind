@@ -11,7 +11,7 @@ description: Work with window IDs, option objects, callbacks and errors.
 
 A native call can trigger a new event. The host queues callbacks and runs them one at a time after the current script or callback returns. Register the handler before loading the page. Avoid blocking loops in the script.
 
-Build this example with `--allow NewWindow,Page.LoadHTML,Page.OnDidFinishLoad,Page.Eval,Window.SetTitle`.
+No runtime permissions are required for this example.
 
 ```js
 import mygo from "mygobind";
@@ -36,7 +36,7 @@ Only zero-argument notifications are supported. Each registration returns an int
 
 ## Native dialog
 
-Build this example with `--allow Dialog.Message,Clipboard.WriteText`.
+Build this example with `--allow Clipboard.WriteText`.
 
 ```python
 import mygobind as mygo

@@ -116,7 +116,7 @@ final class MyGoBind {
         return $value;
     }
 `
-	docs := "---\ntitle: API reference\ndescription: Generated from the MyGo methods available to scripts.\n---\n\nUse the first column with Python (`mygo.`) or Perl (import by name). Use the second with JavaScript and TypeScript (`mygo.`) or PHP (`MyGo::`). See [language examples](/languages) for imports. Window and Page methods take a numeric window ID first. The final function parameter of event methods is a callback. See [Values and events](/events). Pass the exact permission name to `--allow`. Only `App.Quit` and `Off` are available by default. See [Permissions](/permissions).\n\n"
+	docs := "---\ntitle: API reference\ndescription: Generated from the MyGo methods available to scripts.\n---\n\nUse the first column with Python (`mygo.`) or Perl (import by name). Use the second with JavaScript and TypeScript (`mygo.`) or PHP (`MyGo::`). See [language examples](/languages) for imports. Window and Page methods take a numeric window ID first. The final function parameter of event methods is a callback. See [Values and events](/events). Clipboard and Shell calls require explicit permission. Other MyGo methods are available by default. See [Permissions](/permissions).\n\n"
 	methods := host.Methods()
 	methods["Off"] = host.Method{}
 	group := ""
@@ -125,6 +125,7 @@ final class MyGoBind {
 	var exports, perlNames []string
 	keys := slices.Sorted(maps.Keys(methods))
 	write("bindings/methods.txt", strings.Join(keys, "\n")+"\n")
+	write("website/public/mygobind.schema.json", projectSchema(keys))
 	for _, key := range keys {
 		m := methods[key]
 		name := strings.ReplaceAll(key, ".", "")
@@ -159,7 +160,7 @@ final class MyGoBind {
 		}
 		if g != group {
 			group = g
-			docs += "\n## " + group + "\n\n| Python / Perl | JS / TS / PHP | Permission | Go signature |\n|---|---|---|---|\n"
+			docs += "\n## " + group + "\n\n| Python / Perl | JS / TS / PHP | Go method | Go signature |\n|---|---|---|---|\n"
 		}
 		sig := "func(int)"
 		if m.Fn.IsValid() {

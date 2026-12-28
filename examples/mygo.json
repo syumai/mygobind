@@ -1,0 +1,10 @@
+{
+  "$schema": "https://mygobind.syumai.dev/mygobind.schema.json",
+  "name": "Hello",
+  "version": "0.1.0",
+  "out": "dist",
+  "mygobind": {
+    "entry": "hello.ts",
+    "permissions": { "env": ["LANG"] }
+  }
+}

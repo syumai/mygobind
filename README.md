@@ -10,7 +10,7 @@ With Go 1.27.5 or later, from this directory:
 
 ```sh
 go build -o bin/mygobind .
-bin/mygobind build --allow NewWindow,Page.LoadHTML -o bin/hello examples/hello.py
+bin/mygobind build -o bin/hello examples/hello.py
 ./bin/hello
 ```
 
@@ -35,17 +35,33 @@ The host owns the app loop and loads the bindings before your script. Use the in
 
 ## JavaScript and TypeScript
 
-Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.1).
+Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.2).
 
 ```sh
-npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.1/mygobind-0.1.0-experimental.1.tgz
+npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.2/mygobind-0.1.0-experimental.2.tgz
 ```
 
 The package needs the desktop host at runtime. See [examples for all five languages](https://mygobind.syumai.dev/languages).
 
 ## Permissions and distribution
 
-Only `App.Quit` and `Off` are enabled by default. Use `mygobind methods` to list exact permission names and repeat `--allow` to grant access. The host checks every bridge call. A grant covers every argument, including URLs in window options. WebView networking remains outside this policy. See [permissions](website/content/permissions.md).
+Run `mygobind build` in a directory containing `mygo.json` or `mygo.config.ts`. Both follow MyGo project conventions and add a mygobind section. For the included example, run `bin/mygobind build examples`.
+
+```json
+{
+  "name": "Hello",
+  "mygobind": {
+    "entry": "hello.ts",
+    "permissions": {
+      "env": ["LANG"],
+      "clipboard": ["write"],
+      "shell": ["OpenExternal"]
+    }
+  }
+}
+```
+
+Host directories, inherited environment, network and process access are disabled by default. Clipboard and shell operations require explicit grants. Other MyGo APIs and the WebView are outside this policy. See [project configuration](https://mygobind.syumai.dev/configuration) and [runtime permissions](https://mygobind.syumai.dev/permissions). Review TypeScript configuration before building because it runs on the host.
 
 **Before shipping a binary**, read the [runtime license checklist](website/content/distribution.md). PHP includes LGPL 2.1 libraries that can require relinking materials. SpiderMonkey carries MPL 2.0 source obligations. Perl and Python have separate interpreter and standard library terms. Export notices with `mygobind notices py > THIRD-PARTY-NOTICES.txt`, substituting the target extension or `cli`. Refresh them with `./scripts/notices.sh` after dependency changes.
 

@@ -39,6 +39,8 @@ copy github.com/evanw/esbuild LICENSE.md > notices/cli.txt
 {
  printf 'SpiderMonkey is copyright the Mozilla project and its contributors.\nThe translated engine is distributed under MPL 2.0. Source for this version is available at\nhttps://github.com/goccy/spidermonkeywasm2go/tree/%s\n' "$(go list -m -f '{{.Version}}' github.com/goccy/spidermonkeywasm2go)"
  copy github.com/goccy/go-spidermonkey LICENSE
+ copy github.com/andybalholm/brotli LICENSE
+ copy golang.org/x/crypto LICENSE
  copy github.com/goccy/spidermonkeywasm2go LICENSE
 } > notices/js.txt
 {
