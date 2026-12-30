@@ -9,7 +9,7 @@ Build a desktop application from a single Perl, JavaScript, TypeScript, Python, 
 Install the CLI with Go 1.27.5 or newer. Add the Go bin directory to your PATH.
 
 ```sh
-go install github.com/syumai/mygobind@v0.1.0-experimental.8
+go install github.com/syumai/mygobind@v0.1.0-experimental.9
 ```
 
 Run your own app from a directory containing `mygo.json` or `mygo.config.ts`. You can also specify a project directory, a config file or a standalone script.
@@ -86,10 +86,10 @@ Run `go run . example test` to fetch the sample apps, build standalone executabl
 
 ## JavaScript and TypeScript
 
-Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.8).
+Use `import mygo from "mygobind"` or named imports. The CLI provides the same module to both languages. For editor support and type checking, install the [experimental ESM package](https://github.com/syumai/mygobind/releases/tag/v0.1.0-experimental.9).
 
 ```sh
-npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.8/mygobind-0.1.0-experimental.8.tgz
+npm install https://github.com/syumai/mygobind/releases/download/v0.1.0-experimental.9/mygobind-0.1.0-experimental.9.tgz
 ```
 
 The package needs the desktop host at runtime. See [examples for all six languages](https://mygobind.syumai.dev/languages).
@@ -114,7 +114,7 @@ Run `mygobind build` in a directory containing `mygo.json` or `mygo.config.ts`. 
 
 Host directories, inherited environment, network and process access are disabled by default. Clipboard and shell operations require explicit grants. Other MyGo APIs and the WebView are outside this policy. See [project configuration](https://mygobind.syumai.dev/configuration) and [runtime permissions](https://mygobind.syumai.dev/permissions). Review TypeScript configuration before building because it runs on the host.
 
-**Before shipping a binary**, read the [runtime license checklist](website/content/distribution.md). PHP includes LGPL 2.1 libraries that can require relinking materials. SpiderMonkey carries MPL 2.0 source obligations. Perl and Python have separate interpreter and standard library terms. Export notices with `mygobind notices py > THIRD-PARTY-NOTICES.txt`, substituting the target extension or `cli`. Refresh them with `go run ./internal/notices` after dependency changes.
+**Before shipping a binary**, read the [runtime license checklist](website/content/distribution.md). PHP includes LGPL libraries such as GNU MP and libiconv. Review source and relinking requirements. SpiderMonkey carries MPL 2.0 source obligations. Perl and Python have separate interpreter and standard library terms. Export notices with `mygobind notices py > THIRD-PARTY-NOTICES.txt`, substituting the target extension or `cli`. Refresh them with `go run ./internal/notices` after dependency changes.
 
 Use trusted scripts only. The bridge provides access to native desktop functions including the clipboard and shell. Before redistributing a binary, review the licenses of its embedded dependencies. Desktop tests have been run on macOS arm64.
 

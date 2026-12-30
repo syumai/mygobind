@@ -198,7 +198,7 @@ func build(ctx context.Context, spec buildSpec) error {
 	if l.engine == "ruby" {
 		// Avoid expensive optimization of the large translated functions.
 		// Keep the CRuby interpreter loop optimized for Rails startup.
-		const vm = "github.com/syumai/go-ruby/internal/internal/wasm2go/"
+		const vm = "github.com/syumai/rubywasm2go/"
 		buildArgs = append(buildArgs, "-tags=mygobind_ruby", "-gcflags="+vm+"...=-N -l", "-gcflags="+vm+"p13=-l")
 	}
 	cmd := exec.CommandContext(ctx, "go", append(buildArgs, "-o", dest, ".")...)

@@ -19,21 +19,24 @@ Targets are `pl`, `js`, `ts`, `py`, `php`, `rb` and `cli`. Use `cli` for the bui
 
 ## Ruby and bundled frameworks
 
-Run `mygobind notices rb`. The notice generator reads ruby.DistributionFiles(), including the reactor hash. Include the notices from the [pinned go-ruby release](https://github.com/syumai/go-ruby/tree/44ca778071b863b4fe12e0d1c99fbdafc53087b1) with its LICENSE, LICENSE.wasmify, LICENSE.wasm2go, DISTRIBUTION.md and licenses directory. The [Ruby license](https://www.ruby-lang.org/en/about/license.txt) offers a two-clause BSD option. Preserve the copyright, conditions and disclaimer. Check LEGAL and REACTOR.md for separately licensed components and static extensions.
+Run `mygobind notices rb`. The notice generator reads ruby.DistributionFiles(), including the reactor hash. Include the notices from the [pinned go-ruby release](https://github.com/syumai/go-ruby/tree/v0.1.0) with its LICENSE, LICENSE.wasmify, LICENSE.wasm2go, DISTRIBUTION.md and licenses directory. The [Ruby license](https://www.ruby-lang.org/en/about/license.txt) offers a two-clause BSD option. Preserve the copyright, conditions and disclaimer. Check LEGAL and REACTOR.md for separately licensed components and static extensions.
 
 Review Rails and every bundled gem, Laravel and Composer packages, Hono and bundled npm dependencies individually. The builder does not collect their notices. Check the final module list when upgrading the runtime.
 
 ## PHP
 
-The [pinned go-php source](https://github.com/syumai/go-php/tree/ecf7a9933c44) includes PHP and Zend notices, FreeType, OpenSSL and other components. Preserve the notices and applicable attribution, including the FreeType credit. The PHP and Zend text in this build uses three-clause BSD terms. Check permissions for the Go wrapper separately. The pinned module has component license files and no general license file explicitly covering the wrapper.
+Run `mygobind notices php` to export the [go-php wrapper license and distribution guide](https://github.com/syumai/go-php/tree/v0.1.0) and the [phpwasm2go runtime notices](https://github.com/syumai/phpwasm2go/tree/v0.3.1), including the reactor digest. The wrapper's original code is MIT licensed. Preserve the separate PHP, Zend and component notices, including the FreeType credit.
 
-**Check libmbfl and libbcmath before shipping.** The mbstring and bcmath components include libraries under [LGPL 2.1](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html). Review sections 4–6 for this translated, statically linked build. Give prominent notice of use and include the license. Ensure the distribution terms permit modification for the customer's own use and reverse engineering for debugging those modifications.
+**Review the [PHP distribution guide](https://github.com/syumai/go-php/blob/v0.1.0/DISTRIBUTION.md) before shipping.** The translated runtime includes components even if your script never calls them.
+
+- **GNU MP 6.3.0** uses LGPL 3.0 or later in this build. Include the GPL and LGPL texts. Review [LGPLv3 section 4](https://www.gnu.org/licenses/lgpl-3.0.html#section4) for the source, application code and installation information needed to rebuild with a modified library.
+- **GNU libiconv 1.19** uses LGPL 2.1 or later. Check the individual terms for **libmbfl and libbcmath** as well. Some files refer to the [Library GPL version 2](https://www.gnu.org/licenses/old-licenses/lgpl-2.0.html). Review [LGPL 2.1 section 6](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html#section6). Preserve notices and license texts, and review downstream restrictions on modification and reverse engineering for debugging.
 
 For the section 6(a) route, provide the corresponding library source including changes, the application object code or source needed to relink with a modified library, and the necessary build scripts and data. Preserve the translation steps from PHP sources through WASI and generated Go. Test the rebuild. A link to a repository or a text notice alone does not provide that kit. Evaluate other section 6 options with counsel where appropriate.
 
 ## JavaScript and TypeScript
 
-Both use SpiderMonkey. The Go adapter is MIT licensed. The [translated engine source](https://github.com/goccy/spidermonkeywasm2go/tree/v0.2.5) is covered by [MPL 2.0 sections 3.1–3.4](https://www.mozilla.org/en-US/MPL/2.0/). Make the covered source, including your changes to covered files, available under MPL 2.0. Tell recipients how to obtain it. The generated notice includes a source location for the unmodified pinned engine. Verify availability and update it if you change the engine. Separate application files can retain their own license.
+Both use SpiderMonkey. The Go adapter is MIT licensed. The [translated engine source](https://github.com/goccy/spidermonkeywasm2go/tree/v0.3.0) is covered by [MPL 2.0 sections 3.1–3.4](https://www.mozilla.org/en-US/MPL/2.0/). Make the covered source, including your changes to covered files, available under MPL 2.0. Tell recipients how to obtain it. The generated notice includes a source location for the unmodified pinned engine. Verify availability and update it if you change the engine. Separate application files can retain their own license.
 
 ## Perl
 

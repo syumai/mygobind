@@ -91,15 +91,17 @@ func main() {
 		js.include(name, "LICENSE")
 	}
 	php.WriteString(`This product includes PHP software, freely available from https://www.php.net/.
-This product uses libmbfl and libbcmath. Both libraries and their use are
-covered by the GNU Lesser General Public License, version 2.1.
+This product includes GNU MP (LGPL 3.0 or later), GNU libiconv (LGPL 2.1
+or later), libmbfl and libbcmath. See the component licenses and distribution
+guide below for source and relinking requirements.
 Portions of this software are copyright © 2026 The FreeType Project
 (https://freetype.org). All rights reserved. This software is based in
 part on the work of the FreeType Team.
 `)
-	php.include("github.com/syumai/go-php", "NOTICE*", "LICENSE*")
+	php.include("github.com/syumai/go-php", "LICENSE", "DISTRIBUTION.md")
+	php.include("github.com/syumai/phpwasm2go", "LICENSE", "THIRD_PARTY_NOTICES", "php-wasi.sha256")
 	const ruby = "github.com/syumai/go-ruby"
-	const vm = ruby + "/internal/internal/wasm2go"
+	const vm = "github.com/syumai/rubywasm2go"
 	rb.Write(goCommand("run", "-trimpath", "-gcflags="+vm+"/...=-N -l", "-gcflags="+vm+"/p13=-l", "internal/notices/ruby.go", modules[ruby].Version))
 	if err := os.MkdirAll("notices", 0755); err != nil {
 		log.Fatal(err)

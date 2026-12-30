@@ -1,16 +1,44 @@
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / DISTRIBUTION.md ====
+==== github.com/syumai/go-ruby v0.1.0 / DISTRIBUTION.md ====
 
 # Redistribution of go-ruby and gruby
 
+## go-ruby source
+
+[LICENSE](LICENSE) is the MIT license for the original work by syumai in
+`github.com/syumai/go-ruby`. It covers the public API, Rack adapter, gruby
+CLI, original compatibility code, tests, documentation and build scripts.
+Keep the copyright and permission notice with copies or substantial
+portions of this work.
+
+## Bundled and linked components
+
+| Component | License and attribution |
+| --- | --- |
+| Generated bridge and runtime support | [Wasmify](LICENSE.wasmify) and [wasm2go](LICENSE.wasm2go) have separate MIT notices. |
+| [rubywasm2go](https://github.com/syumai/rubywasm2go) | The pinned module's license statement and distribution guide are under [licenses/go/github.com/syumai](licenses/go/github.com/syumai). Its MIT support code currently shares the exact notice in [LICENSE](LICENSE). |
+| CRuby 4.1.0 and [Ruby standard library subset](internal/stdlib.zip) | This build uses [BSD-2-Clause](LICENSE-BSDL) where available. [LICENSE-RUBY](LICENSE-RUBY) contains the alternative terms. Both texts come from the [CRuby source archive](https://cache.ruby-lang.org/pub/ruby/4.1/ruby-4.1.0.tar.xz). See [LEGAL](licenses/LEGAL) for individual files. |
+| Adapted nio4r files | [MIT notice for nio4r](licenses/nio4r.md) |
+| Native extensions and static libraries | [Reactor notes](licenses/REACTOR.md) and [component notices](licenses/) |
+| Go runtime and dependencies | [Versioned notices](licenses/go/) |
+
+## Shipping a binary
+
+Run `sh scripts/package.sh` from a clean checkout to package the standard
+CLI for the current host with these files. The archive is written to `bin/gruby_*.tar.gz`.
+
 For a binary, Go module or application containing the translated VM, provide
-LICENSE, LICENSE.wasmify, LICENSE.wasm2go, this file and the licenses/
-directory with the release. The project, Wasmify and wasm2go use MIT terms.
-Keep original notices in source distributions. The generated VM includes
-the CRuby runtime, static libraries and embedded Ruby code.
+the notices from the matching build. To ship them as separate files, include
+`LICENSE`, `LICENSE-RUBY`, `LICENSE-BSDL`, `LICENSE.wasmify`, `LICENSE.wasm2go`,
+`DISTRIBUTION.md`, `ruby.sha256` and the complete `licenses/` directory.
+Alternatively, ship the reviewed output of `gruby licenses -strict` for the CLI
+or `./server licenses -strict` for a server built by gruby. Keep any required
+source links and separately distributed application notices with the release.
 
 * Read [the reactor notices](licenses/REACTOR.md). CRuby's BSD option
   requires the copyright, conditions and disclaimer with binaries.
+  See [LICENSE-BSDL](LICENSE-BSDL), [LICENSE-RUBY](LICENSE-RUBY) and
+  [the file-specific notices](licenses/LEGAL).
   Use the LEGAL file to review components with other terms.
 * licenses/go includes runtime and dependency notices for the standard
   gruby build. Check the actual build with `go version -m ./bin/gruby`
@@ -26,14 +54,25 @@ the CRuby runtime, static libraries and embedded Ruby code.
 * An application built with bundle.sh needs the notices from its own
   generated module. Rebuild older profiles without licenses/extensions.lock
   or missing native notices. Review any additional gems, services and files
-  mounted at runtime. For example, the MySQL driver in the companion
-  database tests has MPL-2.0 source availability requirements.
+  mounted at runtime. The gruby CLI now links the PostgreSQL
+  and MySQL drivers even when no database access is granted. Keep the
+  notices in licenses/go. For the unmodified MySQL driver, tell recipients
+  where to obtain the [v1.11.0 source](https://github.com/go-sql-driver/mysql/tree/v1.11.0)
+  and keep any covered modifications available under MPL-2.0.
 
 These notes describe the checked profile. Review the precise release contents
 and any source delivery obligations before shipping.
 
+## Native SDK gems
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / LICENSE ====
+Use the generated application's own `licenses -strict` command. It records
+the link mode, source gem versions, hashes and discovered notices under
+`licenses/native-sdk`. The application still includes the Wasm interpreter.
+The build Ruby and its standard library are not bundled. Check the gem's
+vendored sources, static archives and system dependencies separately.
+
+
+==== github.com/syumai/go-ruby v0.1.0 / LICENSE ====
 
 MIT License
 
@@ -58,57 +97,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / LICENSE.wasm2go ====
-
-MIT License
-
-Copyright (c) 2026 Masaaki Goshima
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / LICENSE.wasmify ====
-
-MIT License
-
-Copyright (c) 2026 Masaaki Goshima
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/BSDL ====
+==== github.com/syumai/go-ruby v0.1.0 / LICENSE-BSDL ====
 
 Copyright (C) 1993-2013 Yukihiro Matsumoto. All rights reserved.
 
@@ -134,7 +123,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/COPYING ====
+==== github.com/syumai/go-ruby v0.1.0 / LICENSE-RUBY ====
 
 {日本語}[rdoc-ref:COPYING.ja]
 
@@ -196,7 +185,145 @@ You can redistribute it and/or modify it under either the terms of the
    PURPOSE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/COPYING.ja ====
+==== github.com/syumai/go-ruby v0.1.0 / LICENSE.wasm2go ====
+
+MIT License
+
+Copyright (c) 2026 Masaaki Goshima
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==== github.com/syumai/go-ruby v0.1.0 / LICENSE.wasmify ====
+
+MIT License
+
+Copyright (c) 2026 Masaaki Goshima
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==== github.com/syumai/go-ruby v0.1.0 / licenses/BSDL ====
+
+Copyright (C) 1993-2013 Yukihiro Matsumoto. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+
+==== github.com/syumai/go-ruby v0.1.0 / licenses/COPYING ====
+
+{日本語}[rdoc-ref:COPYING.ja]
+
+Ruby is copyrighted free software by Yukihiro Matsumoto <matz@netlab.jp>.
+You can redistribute it and/or modify it under either the terms of the
+2-clause BSDL (see the file BSDL), or the conditions below:
+
+1. You may make and give away verbatim copies of the source form of the
+   software without restriction, provided that you duplicate all of the
+   original copyright notices and associated disclaimers.
+
+2. You may modify your copy of the software in any way, provided that
+   you do at least ONE of the following:
+
+   a. place your modifications in the Public Domain or otherwise
+      make them Freely Available, such as by posting said
+      modifications to Usenet or an equivalent medium, or by allowing
+      the author to include your modifications in the software.
+
+   b. use the modified software only within your corporation or
+      organization.
+
+   c. give non-standard binaries non-standard names, with
+      instructions on where to get the original software distribution.
+
+   d. make other distribution arrangements with the author.
+
+3. You may distribute the software in object code or binary form,
+   provided that you do at least ONE of the following:
+
+   a. distribute the binaries and library files of the software,
+      together with instructions (in the manual page or equivalent)
+      on where to get the original distribution.
+
+   b. accompany the distribution with the machine-readable source of
+      the software.
+
+   c. give non-standard binaries non-standard names, with
+      instructions on where to get the original software distribution.
+
+   d. make other distribution arrangements with the author.
+
+4. You may modify and include the part of the software into any other
+   software (possibly commercial).  But some files in the distribution
+   are not written by the author, so that they are not under these terms.
+
+   For the list of those files and their copying conditions, see the
+   file LEGAL.
+
+5. The scripts and library files supplied as input to or produced as
+   output from the software do not automatically fall under the
+   copyright of the software, but belong to whomever generated them,
+   and may be sold commercially, and may be aggregated with this
+   software.
+
+6. THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT ANY EXPRESS OR
+   IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED
+   WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+   PURPOSE.
+
+
+==== github.com/syumai/go-ruby v0.1.0 / licenses/COPYING.ja ====
 
 {English}[rdoc-ref:COPYING]
 
@@ -253,7 +380,7 @@ You can redistribute it and/or modify it under either the terms of the
    任を持ちません．
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/GPL ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/GPL ====
 
                     GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991
@@ -596,7 +723,7 @@ library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/LEGAL ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/LEGAL ====
 
 # -*- rdoc -*-
 
@@ -1897,12 +2024,20 @@ mentioned below.
       limitations under the License.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/REACTOR.md ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/REACTOR.md ====
 
 # Redistribution of ruby-wasm
 
-Ship this file, LICENSE, LICENSE.wasmify and the licenses/ directory alongside
-the distributed artifacts. For browser or Worker downloads, make the same
+Run `sh package.sh` from a clean checkout to package the standard Wasm modules, JavaScript adapters and standard library
+with these files. The archive is written to `build/ruby-wasm.tar.gz`.
+
+Ship `LICENSE`, `LICENSE-RUBY`, `LICENSE-BSDL`, `LICENSE.wasmify`,
+`DISTRIBUTION.md`, `extensions.lock` and the complete `licenses/` directory
+with the distributed artifacts. Alternatively, ship the reviewed output of
+`python3 notices.py --strict` from the corresponding checkout or use
+`python3 notices.py /tmp/ruby-app/current --strict` for a custom build.
+
+For browser or Worker downloads, make the same
 notices available to the recipient with the download. Preserve the upstream
 copyright notices, conditions, disclaimers and applicable NOTICE files.
 
@@ -1925,6 +2060,10 @@ ruby-worker.wasm, ruby-stdlib.zip and runtimes translated into other languages.
   is Copyright (c) 2008-2015 Sadayuki Furuhashi, Apache-2.0. Retain the
   license and relevant attribution, pass on applicable NOTICE content and
   mark changed files when modifying Apache-licensed sources.
+* The standard build also links bcrypt 3.1.22 and Racc 1.8.1. Include
+  licenses/native/bcrypt-3.1.22/COPYING and the COPYING and BSDL files
+  in licenses/native/racc-1.8.1. Custom builds carry notices for the
+  versions selected by their lockfile.
 * licenses/wasi records the WASI SDK 31 runtime provenance, including
   [wasi-libc](https://github.com/WebAssembly/wasi-libc/tree/2fc32bc81b9f)
   and LLVM. Consult its component-specific notices for linked runtime code.
@@ -1947,7 +2086,7 @@ For date 3.4.1, the gem README identifies BSD-2-Clause. The archive omits
 the license file, so the build supplies the matching [upstream BSDL](https://github.com/ruby/date/blob/v3.4.1/BSDL).
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/bigdecimal ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/bigdecimal ====
 
 Ruby is copyrighted free software by Yukihiro Matsumoto <matz@netlab.jp>.
 You can redistribute it and/or modify it under either the terms of the
@@ -2007,13 +2146,46 @@ You can redistribute it and/or modify it under either the terms of the
      PURPOSE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/extensions.lock ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/extensions.lock ====
 
 msgpack 1.8.8 c7eab4ba08d2b272bf1d8bf1c2f9342b90d8e7a230efd2bf66389052f123320e ext/msgpack msgpack/msgpack
 sqlite3 2.12.0 7ab9cba9abd35ad1348d0c7f873041f2a7867c1f46dda295218556e75063207c ext/sqlite3 sqlite3/sqlite3_native
+bcrypt 3.1.22 1f0072e88c2d705d94aff7f2c5cb02eb3f1ec4b8368671e19112527489f29032 ext/mri bcrypt_ext
+racc 1.8.1 4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f ext/racc/cparse racc/cparse
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/github.com/andybalholm/cascadia@v1.3.5/LICENSE ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/filippo.io/edwards25519@v1.2.0/LICENSE ====
+
+Copyright (c) 2009 The Go Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/github.com/andybalholm/cascadia@v1.3.5/LICENSE ====
 
 Copyright (c) 2011 Andy Balholm. All rights reserved.
 
@@ -2041,7 +2213,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/github.com/antchfx/htmlquery@v1.4.0/LICENSE ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/github.com/antchfx/htmlquery@v1.4.0/LICENSE ====
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -2061,7 +2233,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/github.com/antchfx/xmlquery@v1.6.0/LICENSE ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/github.com/antchfx/xmlquery@v1.6.0/LICENSE ====
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -2081,7 +2253,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/github.com/antchfx/xpath@v1.4.0/LICENSE ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/github.com/antchfx/xpath@v1.4.0/LICENSE ====
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -2101,7 +2273,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/github.com/aymerick/douceur@v0.2.0/LICENSE ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/github.com/aymerick/douceur@v0.2.0/LICENSE ====
 
 The MIT License (MIT)
 
@@ -2127,7 +2299,384 @@ SOFTWARE.
 
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/github.com/golang/groupcache@v0.0.0-20210331224755-41bb18bfe9da/LICENSE ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/github.com/go-sql-driver/mysql@v1.11.0/LICENSE ====
+
+Mozilla Public License Version 2.0
+==================================
+
+1. Definitions
+--------------
+
+1.1. "Contributor"
+    means each individual or legal entity that creates, contributes to
+    the creation of, or owns Covered Software.
+
+1.2. "Contributor Version"
+    means the combination of the Contributions of others (if any) used
+    by a Contributor and that particular Contributor's Contribution.
+
+1.3. "Contribution"
+    means Covered Software of a particular Contributor.
+
+1.4. "Covered Software"
+    means Source Code Form to which the initial Contributor has attached
+    the notice in Exhibit A, the Executable Form of such Source Code
+    Form, and Modifications of such Source Code Form, in each case
+    including portions thereof.
+
+1.5. "Incompatible With Secondary Licenses"
+    means
+
+    (a) that the initial Contributor has attached the notice described
+        in Exhibit B to the Covered Software; or
+
+    (b) that the Covered Software was made available under the terms of
+        version 1.1 or earlier of the License, but not also under the
+        terms of a Secondary License.
+
+1.6. "Executable Form"
+    means any form of the work other than Source Code Form.
+
+1.7. "Larger Work"
+    means a work that combines Covered Software with other material, in 
+    a separate file or files, that is not Covered Software.
+
+1.8. "License"
+    means this document.
+
+1.9. "Licensable"
+    means having the right to grant, to the maximum extent possible,
+    whether at the time of the initial grant or subsequently, any and
+    all of the rights conveyed by this License.
+
+1.10. "Modifications"
+    means any of the following:
+
+    (a) any file in Source Code Form that results from an addition to,
+        deletion from, or modification of the contents of Covered
+        Software; or
+
+    (b) any new file in Source Code Form that contains any Covered
+        Software.
+
+1.11. "Patent Claims" of a Contributor
+    means any patent claim(s), including without limitation, method,
+    process, and apparatus claims, in any patent Licensable by such
+    Contributor that would be infringed, but for the grant of the
+    License, by the making, using, selling, offering for sale, having
+    made, import, or transfer of either its Contributions or its
+    Contributor Version.
+
+1.12. "Secondary License"
+    means either the GNU General Public License, Version 2.0, the GNU
+    Lesser General Public License, Version 2.1, the GNU Affero General
+    Public License, Version 3.0, or any later versions of those
+    licenses.
+
+1.13. "Source Code Form"
+    means the form of the work preferred for making modifications.
+
+1.14. "You" (or "Your")
+    means an individual or a legal entity exercising rights under this
+    License. For legal entities, "You" includes any entity that
+    controls, is controlled by, or is under common control with You. For
+    purposes of this definition, "control" means (a) the power, direct
+    or indirect, to cause the direction or management of such entity,
+    whether by contract or otherwise, or (b) ownership of more than
+    fifty percent (50%) of the outstanding shares or beneficial
+    ownership of such entity.
+
+2. License Grants and Conditions
+--------------------------------
+
+2.1. Grants
+
+Each Contributor hereby grants You a world-wide, royalty-free,
+non-exclusive license:
+
+(a) under intellectual property rights (other than patent or trademark)
+    Licensable by such Contributor to use, reproduce, make available,
+    modify, display, perform, distribute, and otherwise exploit its
+    Contributions, either on an unmodified basis, with Modifications, or
+    as part of a Larger Work; and
+
+(b) under Patent Claims of such Contributor to make, use, sell, offer
+    for sale, have made, import, and otherwise transfer either its
+    Contributions or its Contributor Version.
+
+2.2. Effective Date
+
+The licenses granted in Section 2.1 with respect to any Contribution
+become effective for each Contribution on the date the Contributor first
+distributes such Contribution.
+
+2.3. Limitations on Grant Scope
+
+The licenses granted in this Section 2 are the only rights granted under
+this License. No additional rights or licenses will be implied from the
+distribution or licensing of Covered Software under this License.
+Notwithstanding Section 2.1(b) above, no patent license is granted by a
+Contributor:
+
+(a) for any code that a Contributor has removed from Covered Software;
+    or
+
+(b) for infringements caused by: (i) Your and any other third party's
+    modifications of Covered Software, or (ii) the combination of its
+    Contributions with other software (except as part of its Contributor
+    Version); or
+
+(c) under Patent Claims infringed by Covered Software in the absence of
+    its Contributions.
+
+This License does not grant any rights in the trademarks, service marks,
+or logos of any Contributor (except as may be necessary to comply with
+the notice requirements in Section 3.4).
+
+2.4. Subsequent Licenses
+
+No Contributor makes additional grants as a result of Your choice to
+distribute the Covered Software under a subsequent version of this
+License (see Section 10.2) or under the terms of a Secondary License (if
+permitted under the terms of Section 3.3).
+
+2.5. Representation
+
+Each Contributor represents that the Contributor believes its
+Contributions are its original creation(s) or it has sufficient rights
+to grant the rights to its Contributions conveyed by this License.
+
+2.6. Fair Use
+
+This License is not intended to limit any rights You have under
+applicable copyright doctrines of fair use, fair dealing, or other
+equivalents.
+
+2.7. Conditions
+
+Sections 3.1, 3.2, 3.3, and 3.4 are conditions of the licenses granted
+in Section 2.1.
+
+3. Responsibilities
+-------------------
+
+3.1. Distribution of Source Form
+
+All distribution of Covered Software in Source Code Form, including any
+Modifications that You create or to which You contribute, must be under
+the terms of this License. You must inform recipients that the Source
+Code Form of the Covered Software is governed by the terms of this
+License, and how they can obtain a copy of this License. You may not
+attempt to alter or restrict the recipients' rights in the Source Code
+Form.
+
+3.2. Distribution of Executable Form
+
+If You distribute Covered Software in Executable Form then:
+
+(a) such Covered Software must also be made available in Source Code
+    Form, as described in Section 3.1, and You must inform recipients of
+    the Executable Form how they can obtain a copy of such Source Code
+    Form by reasonable means in a timely manner, at a charge no more
+    than the cost of distribution to the recipient; and
+
+(b) You may distribute such Executable Form under the terms of this
+    License, or sublicense it under different terms, provided that the
+    license for the Executable Form does not attempt to limit or alter
+    the recipients' rights in the Source Code Form under this License.
+
+3.3. Distribution of a Larger Work
+
+You may create and distribute a Larger Work under terms of Your choice,
+provided that You also comply with the requirements of this License for
+the Covered Software. If the Larger Work is a combination of Covered
+Software with a work governed by one or more Secondary Licenses, and the
+Covered Software is not Incompatible With Secondary Licenses, this
+License permits You to additionally distribute such Covered Software
+under the terms of such Secondary License(s), so that the recipient of
+the Larger Work may, at their option, further distribute the Covered
+Software under the terms of either this License or such Secondary
+License(s).
+
+3.4. Notices
+
+You may not remove or alter the substance of any license notices
+(including copyright notices, patent notices, disclaimers of warranty,
+or limitations of liability) contained within the Source Code Form of
+the Covered Software, except that You may alter any license notices to
+the extent required to remedy known factual inaccuracies.
+
+3.5. Application of Additional Terms
+
+You may choose to offer, and to charge a fee for, warranty, support,
+indemnity or liability obligations to one or more recipients of Covered
+Software. However, You may do so only on Your own behalf, and not on
+behalf of any Contributor. You must make it absolutely clear that any
+such warranty, support, indemnity, or liability obligation is offered by
+You alone, and You hereby agree to indemnify every Contributor for any
+liability incurred by such Contributor as a result of warranty, support,
+indemnity or liability terms You offer. You may include additional
+disclaimers of warranty and limitations of liability specific to any
+jurisdiction.
+
+4. Inability to Comply Due to Statute or Regulation
+---------------------------------------------------
+
+If it is impossible for You to comply with any of the terms of this
+License with respect to some or all of the Covered Software due to
+statute, judicial order, or regulation then You must: (a) comply with
+the terms of this License to the maximum extent possible; and (b)
+describe the limitations and the code they affect. Such description must
+be placed in a text file included with all distributions of the Covered
+Software under this License. Except to the extent prohibited by statute
+or regulation, such description must be sufficiently detailed for a
+recipient of ordinary skill to be able to understand it.
+
+5. Termination
+--------------
+
+5.1. The rights granted under this License will terminate automatically
+if You fail to comply with any of its terms. However, if You become
+compliant, then the rights granted under this License from a particular
+Contributor are reinstated (a) provisionally, unless and until such
+Contributor explicitly and finally terminates Your grants, and (b) on an
+ongoing basis, if such Contributor fails to notify You of the
+non-compliance by some reasonable means prior to 60 days after You have
+come back into compliance. Moreover, Your grants from a particular
+Contributor are reinstated on an ongoing basis if such Contributor
+notifies You of the non-compliance by some reasonable means, this is the
+first time You have received notice of non-compliance with this License
+from such Contributor, and You become compliant prior to 30 days after
+Your receipt of the notice.
+
+5.2. If You initiate litigation against any entity by asserting a patent
+infringement claim (excluding declaratory judgment actions,
+counter-claims, and cross-claims) alleging that a Contributor Version
+directly or indirectly infringes any patent, then the rights granted to
+You by any and all Contributors for the Covered Software under Section
+2.1 of this License shall terminate.
+
+5.3. In the event of termination under Sections 5.1 or 5.2 above, all
+end user license agreements (excluding distributors and resellers) which
+have been validly granted by You or Your distributors under this License
+prior to termination shall survive termination.
+
+************************************************************************
+*                                                                      *
+*  6. Disclaimer of Warranty                                           *
+*  -------------------------                                           *
+*                                                                      *
+*  Covered Software is provided under this License on an "as is"       *
+*  basis, without warranty of any kind, either expressed, implied, or  *
+*  statutory, including, without limitation, warranties that the       *
+*  Covered Software is free of defects, merchantable, fit for a        *
+*  particular purpose or non-infringing. The entire risk as to the     *
+*  quality and performance of the Covered Software is with You.        *
+*  Should any Covered Software prove defective in any respect, You     *
+*  (not any Contributor) assume the cost of any necessary servicing,   *
+*  repair, or correction. This disclaimer of warranty constitutes an   *
+*  essential part of this License. No use of any Covered Software is   *
+*  authorized under this License except under this disclaimer.         *
+*                                                                      *
+************************************************************************
+
+************************************************************************
+*                                                                      *
+*  7. Limitation of Liability                                          *
+*  --------------------------                                          *
+*                                                                      *
+*  Under no circumstances and under no legal theory, whether tort      *
+*  (including negligence), contract, or otherwise, shall any           *
+*  Contributor, or anyone who distributes Covered Software as          *
+*  permitted above, be liable to You for any direct, indirect,         *
+*  special, incidental, or consequential damages of any character      *
+*  including, without limitation, damages for lost profits, loss of    *
+*  goodwill, work stoppage, computer failure or malfunction, or any    *
+*  and all other commercial damages or losses, even if such party      *
+*  shall have been informed of the possibility of such damages. This   *
+*  limitation of liability shall not apply to liability for death or   *
+*  personal injury resulting from such party's negligence to the       *
+*  extent applicable law prohibits such limitation. Some               *
+*  jurisdictions do not allow the exclusion or limitation of           *
+*  incidental or consequential damages, so this exclusion and          *
+*  limitation may not apply to You.                                    *
+*                                                                      *
+************************************************************************
+
+8. Litigation
+-------------
+
+Any litigation relating to this License may be brought only in the
+courts of a jurisdiction where the defendant maintains its principal
+place of business and such litigation shall be governed by laws of that
+jurisdiction, without reference to its conflict-of-law provisions.
+Nothing in this Section shall prevent a party's ability to bring
+cross-claims or counter-claims.
+
+9. Miscellaneous
+----------------
+
+This License represents the complete agreement concerning the subject
+matter hereof. If any provision of this License is held to be
+unenforceable, such provision shall be reformed only to the extent
+necessary to make it enforceable. Any law or regulation which provides
+that the language of a contract shall be construed against the drafter
+shall not be used to construe this License against a Contributor.
+
+10. Versions of the License
+---------------------------
+
+10.1. New Versions
+
+Mozilla Foundation is the license steward. Except as provided in Section
+10.3, no one other than the license steward has the right to modify or
+publish new versions of this License. Each version will be given a
+distinguishing version number.
+
+10.2. Effect of New Versions
+
+You may distribute the Covered Software under the terms of the version
+of the License under which You originally received the Covered Software,
+or under the terms of any subsequent version published by the license
+steward.
+
+10.3. Modified Versions
+
+If you create software not governed by this License, and you want to
+create a new license for such software, you may create and use a
+modified version of this License if you rename the license and remove
+any references to the name of the license steward (except to note that
+such modified license differs from this License).
+
+10.4. Distributing Source Code Form that is Incompatible With Secondary
+Licenses
+
+If You choose to distribute Source Code Form that is Incompatible With
+Secondary Licenses under the terms of this version of the License, the
+notice described in Exhibit B of this License must be attached.
+
+Exhibit A - Source Code Form License Notice
+-------------------------------------------
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+If it is not possible or desirable to put the notice in a particular
+file, then You may include the notice in a location (such as a LICENSE
+file in a relevant directory) where a recipient would be likely to look
+for such a notice.
+
+You may add additional accurate notices of copyright ownership.
+
+Exhibit B - "Incompatible With Secondary Licenses" Notice
+---------------------------------------------------------
+
+  This Source Code Form is "Incompatible With Secondary Licenses", as
+  defined by the Mozilla Public License, v. 2.0.
+
+
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/github.com/golang/groupcache@v0.0.0-20210331224755-41bb18bfe9da/LICENSE ====
 
 Apache License
 Version 2.0, January 2004
@@ -2322,7 +2871,7 @@ third-party archives.
    limitations under the License.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/github.com/gorilla/css@v1.0.1/LICENSE ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/github.com/gorilla/css@v1.0.1/LICENSE ====
 
 Copyright (c) 2023 The Gorilla Authors. All rights reserved.
 
@@ -2354,7 +2903,32 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/github.com/microcosm-cc/bluemonday@v1.0.27/LICENSE.md ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/github.com/lib/pq@v1.12.3/LICENSE ====
+
+MIT License
+
+Copyright (c) 2011-2013, 'pq' Contributors. Portions Copyright (c) 2011 Blake Mizerany
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/github.com/microcosm-cc/bluemonday@v1.0.27/LICENSE.md ====
 
 Copyright (c) 2014, David Kitchen <david@buro9.com>
 
@@ -2386,7 +2960,42 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/go1.27.5/LICENSE ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/github.com/syumai/rubywasm2go@v0.0.0-20261229231123-425bc698a16a/DISTRIBUTION.md ====
+
+# Distributing rubywasm2go
+
+Keep the module's LICENSE, LICENSE-RUBY, LICENSE-BSDL, LICENSE-MIT,
+LICENSE.wasmify, LICENSE.wasm2go, this file and the licenses directory
+with redistributed sources. Include the applicable notices in binary
+documentation or accompanying materials. See [the reactor's component
+notes](licenses/REACTOR.md) for libraries linked into the original Wasm.
+In this module the original project MIT notice is named LICENSE-MIT.
+
+The [go-ruby](https://github.com/syumai/go-ruby) distribution includes
+these terms in its embedded runtime notices. Check the actual Go toolchain,
+host dependencies, additional gems and any modifications separately.
+
+
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/github.com/syumai/rubywasm2go@v0.0.0-20261229231123-425bc698a16a/LICENSE ====
+
+This module contains a machine translation of CRuby 4.1.0 from the WASI
+reactor built by https://github.com/syumai/ruby-wasm with Wasmify and wasm2go.
+
+Copyright (C) 1993-2013 Yukihiro Matsumoto. All rights reserved.
+Original translation support and packaging copyright (c) 2026 syumai.
+
+CRuby is available under either the Ruby License (LICENSE-RUBY) or the
+2-clause BSD license (LICENSE-BSDL). This distribution uses the BSD option
+where available. Preserve the applicable copyright notices, conditions and
+disclaimers in source and binary distributions.
+
+The Ruby terms do not cover every component. See licenses/LEGAL, the
+component notices in licenses/, and DISTRIBUTION.md. Original project code
+is covered by LICENSE-MIT. Keep LICENSE.wasmify and LICENSE.wasm2go with
+the corresponding generated support code.
+
+
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/go1.27.5/LICENSE ====
 
 Copyright 2009 The Go Authors.
 
@@ -2417,7 +3026,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/go1.27.5/PATENTS ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/go1.27.5/PATENTS ====
 
 Additional IP Rights Grant (Patents)
 
@@ -2443,7 +3052,7 @@ rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/golang.org/x/crypto@v0.62.0/LICENSE ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/golang.org/x/net@v0.65.0/LICENSE ====
 
 Copyright 2009 The Go Authors.
 
@@ -2474,7 +3083,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/golang.org/x/crypto@v0.62.0/PATENTS ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/golang.org/x/net@v0.65.0/PATENTS ====
 
 Additional IP Rights Grant (Patents)
 
@@ -2500,7 +3109,7 @@ rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/golang.org/x/net@v0.65.0/LICENSE ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/golang.org/x/text@v0.45.0/LICENSE ====
 
 Copyright 2009 The Go Authors.
 
@@ -2531,7 +3140,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/golang.org/x/net@v0.65.0/PATENTS ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/go/golang.org/x/text@v0.45.0/PATENTS ====
 
 Additional IP Rights Grant (Patents)
 
@@ -2557,64 +3166,7 @@ rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/golang.org/x/text@v0.45.0/LICENSE ====
-
-Copyright 2009 The Go Authors.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-   * Redistributions of source code must retain the above copyright
-notice, this list of conditions and the following disclaimer.
-   * Redistributions in binary form must reproduce the above
-copyright notice, this list of conditions and the following disclaimer
-in the documentation and/or other materials provided with the
-distribution.
-   * Neither the name of Google LLC nor the names of its
-contributors may be used to endorse or promote products derived from
-this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/go/golang.org/x/text@v0.45.0/PATENTS ====
-
-Additional IP Rights Grant (Patents)
-
-"This implementation" means the copyrightable works distributed by
-Google as part of the Go project.
-
-Google hereby grants to You a perpetual, worldwide, non-exclusive,
-no-charge, royalty-free, irrevocable (except as stated in this section)
-patent license to make, have made, use, offer to sell, sell, import,
-transfer and otherwise run, modify and propagate the contents of this
-implementation of Go, where such license applies only to those patent
-claims, both currently owned or controlled by Google and acquired in
-the future, licensable by Google that are necessarily infringed by this
-implementation of Go.  This grant does not include claims that would be
-infringed only as a consequence of further modification of this
-implementation.  If you or your agent or exclusive licensee institute or
-order or agree to the institution of patent litigation against any
-entity (including a cross-claim or counterclaim in a lawsuit) alleging
-that this implementation of Go or any code incorporated within this
-implementation of Go constitutes direct or contributory patent
-infringement, or inducement of patent infringement, then any patent
-rights granted to you under this License for this implementation of Go
-shall terminate as of the date such litigation is filed.
-
-
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/libyaml ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/libyaml ====
 
 Copyright (c) 2017-2020 Ingy döt Net
 Copyright (c) 2006-2016 Kirill Simonov
@@ -2638,7 +3190,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/msgpack ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/msgpack ====
 
 
                                  Apache License
@@ -2819,7 +3371,125 @@ SOFTWARE.
    END OF TERMS AND CONDITIONS
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/nio4r.md ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/native/bcrypt-3.1.22/COPYING ====
+
+(The MIT License)
+
+Copyright 2007-2011:
+
+* Coda Hale <coda.hale@gmail.com>
+
+C implementation of the BCrypt algorithm by Solar Designer and placed in the
+public domain.
+jBCrypt is Copyright (c) 2006 Damien Miller <djm@mindrot.org>.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+==== github.com/syumai/go-ruby v0.1.0 / licenses/native/racc-1.8.1/BSDL ====
+
+Copyright (C) 1993-2013 Yukihiro Matsumoto. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+
+==== github.com/syumai/go-ruby v0.1.0 / licenses/native/racc-1.8.1/COPYING ====
+
+Ruby is copyrighted free software by Yukihiro Matsumoto <matz@netlab.jp>.
+You can redistribute it and/or modify it under either the terms of the
+2-clause BSDL (see the file BSDL), or the conditions below:
+
+1. You may make and give away verbatim copies of the source form of the
+   software without restriction, provided that you duplicate all of the
+   original copyright notices and associated disclaimers.
+
+2. You may modify your copy of the software in any way, provided that
+   you do at least ONE of the following:
+
+   a. place your modifications in the Public Domain or otherwise
+      make them Freely Available, such as by posting said
+      modifications to Usenet or an equivalent medium, or by allowing
+      the author to include your modifications in the software.
+
+   b. use the modified software only within your corporation or
+      organization.
+
+   c. give non-standard binaries non-standard names, with
+      instructions on where to get the original software distribution.
+
+   d. make other distribution arrangements with the author.
+
+3. You may distribute the software in object code or binary form,
+   provided that you do at least ONE of the following:
+
+   a. distribute the binaries and library files of the software,
+      together with instructions (in the manual page or equivalent)
+      on where to get the original distribution.
+
+   b. accompany the distribution with the machine-readable source of
+      the software.
+
+   c. give non-standard binaries non-standard names, with
+      instructions on where to get the original software distribution.
+
+   d. make other distribution arrangements with the author.
+
+4. You may modify and include the part of the software into any other
+   software (possibly commercial).  But some files in the distribution
+   are not written by the author, so that they are not under these terms.
+
+   For the list of those files and their copying conditions, see the
+   file LEGAL.
+
+5. The scripts and library files supplied as input to or produced as
+   output from the software do not automatically fall under the
+   copyright of the software, but belong to whomever generated them,
+   and may be sold commercially, and may be aggregated with this
+   software.
+
+6. THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT ANY EXPRESS OR
+   IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED
+   WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+   PURPOSE.
+
+
+==== github.com/syumai/go-ruby v0.1.0 / licenses/nio4r.md ====
 
 # MIT License
 
@@ -2903,7 +3573,7 @@ Copyright, 2007-2019, by Marc Alexander Lehmann.
 [ext/libev/LICENSE]: https://github.com/socketry/nio4r/blob/master/ext/libev/LICENSE
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/prism ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/prism ====
 
 Copyright 2022-present, Ruby developers
 
@@ -2914,7 +3584,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/sandbox-engines-core ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/sandbox-engines-core ====
 
 MIT License
 
@@ -2939,7 +3609,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/sqlite3 ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/sqlite3 ====
 
 Copyright (c) 2004-2024, Jamis Buck, Luis Lavena, Aaron Patterson, Mike Dalessio, et al.
 
@@ -2966,7 +3636,7 @@ IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISI
 THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/wasi/LICENSE ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/wasi/LICENSE ====
 
 wasi-libc as a whole is multi-licensed under the
 Apache License v2.0 with LLVM Exceptions, the Apache License v2.0, and
@@ -2987,7 +3657,7 @@ Apache License v2.0 with LLVM Exceptions, the Apache License v2.0,
 the MIT License, and the original licenses of the third-party works.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/wasi/LICENSE-APACHE ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/wasi/LICENSE-APACHE ====
 
                               Apache License
                         Version 2.0, January 2004
@@ -3192,7 +3862,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/wasi/LICENSE-APACHE-LLVM ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/wasi/LICENSE-APACHE-LLVM ====
 
 
                                  Apache License
@@ -3416,7 +4086,7 @@ Software.
 
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/wasi/LICENSE-MIT ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/wasi/LICENSE-MIT ====
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -3443,7 +4113,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/wasi/LLVM.txt ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/wasi/LLVM.txt ====
 
 ==============================================================================
 The LLVM Project is under the Apache License v2.0 with LLVM Exceptions:
@@ -3726,7 +4396,7 @@ SOFTWARE.
 
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/wasi/SDK-VERSION ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/wasi/SDK-VERSION ====
 
 31.0
 wasi-libc: 2fc32bc81b9f
@@ -3735,7 +4405,7 @@ llvm-version: 22.1.0
 config: f992bcc08219
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/wasi/fts-musl-fts-COPYING ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/wasi/fts-musl-fts-COPYING ====
 
 Copyright (c) 1989, 1993
    The Regents of the University of California.  All rights reserved.
@@ -3765,7 +4435,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/wasi/libc-bottom-half-cloudlibc-LICENSE ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/wasi/libc-bottom-half-cloudlibc-LICENSE ====
 
 Copyright (c) 2015-2017 Nuxi (https://nuxi.nl/) and contributors.
 
@@ -3791,7 +4461,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/wasi/libc-top-half-musl-COPYRIGHT ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/wasi/libc-top-half-musl-COPYRIGHT ====
 
 musl as a whole is licensed under the following standard MIT license:
 
@@ -3988,7 +4658,7 @@ permissive licensing, and of not having licensing issues being an
 obstacle to adoption, that text has been removed.
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / licenses/zlib ====
+==== github.com/syumai/go-ruby v0.1.0 / licenses/zlib ====
 
 Copyright notice:
 
@@ -4014,7 +4684,7 @@ Copyright notice:
   jloup@gzip.org          madler@alumni.caltech.edu
 
 
-==== github.com/syumai/go-ruby v0.0.0-20261228005215-44ca778071b8 / ruby.sha256 ====
+==== github.com/syumai/go-ruby v0.1.0 / ruby.sha256 ====
 
-53b91c7044829d8e53b24b77776836ca8b89cc3d7bee757d41f1d1668502c697  ruby.wasm
+9b4406f0819fc3d4111a5974a3ba1ae6d96453a96b630d9955392a38b19a6ce1  ruby.wasm
 

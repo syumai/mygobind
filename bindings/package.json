@@ -1,6 +1,6 @@
 {
   "name": "mygobind",
-  "version": "0.1.0-experimental.8",
+  "version": "0.1.0-experimental.9",
   "description": "Experimental MyGo desktop bindings for JavaScript and TypeScript",
   "type": "module",
   "exports": { ".": { "types": "./index.d.ts", "import": "./index.js" } },
